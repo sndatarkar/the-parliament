@@ -3,6 +3,13 @@ import { Redis } from "@upstash/redis"
 export const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL!,
   token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+  // Redis is only a cache / rate limiter here and every caller survives without
+  // it, so fail fast. The client default (5 retries, ~4s of backoff) stalled every
+  // page when the database went away. The signal must be a function: that gives a
+  // fresh timeout per command, and an abort throws instead of returning "Aborted"
+  // as if it were the cached value.
+  retry: { retries: 1, backoff: () => 100 },
+  signal: () => AbortSignal.timeout(1500),
 })
 
 /**
