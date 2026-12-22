@@ -11,11 +11,11 @@ describe("house products config", () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it("links every product to timewheel.co.in over https", () => {
+  it("links every product to rajmudramedia.com over https", () => {
     for (const k of KEYS) {
       const u = new URL(HOUSE_PRODUCTS[k].url)
       expect(u.protocol).toBe("https:")
-      expect(u.hostname).toBe("timewheel.co.in")
+      expect(u.hostname).toBe("rajmudramedia.com")
     }
   })
 
@@ -33,7 +33,7 @@ describe("house products config", () => {
 describe("houseProductHref", () => {
   it("tags the destination with source, slot and campaign", () => {
     const u = new URL(houseProductHref("ticketDino", "sidebar"))
-    expect(u.origin + u.pathname).toBe("https://timewheel.co.in/products/ticket-dino")
+    expect(u.origin + u.pathname).toBe("https://rajmudramedia.com/products/ticket-dino")
     expect(u.searchParams.get("utm_source")).toBe("nnawca")
     expect(u.searchParams.get("utm_medium")).toBe("sidebar")
     expect(u.searchParams.get("utm_campaign")).toBe(HOUSE_PRODUCTS.ticketDino.id)

@@ -62,7 +62,7 @@ export function HouseAdCard({ product }: { product: HouseProductKey }) {
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </span>
 
-        <p className="mt-4 text-[10px] font-medium text-white/60">by Timewheel</p>
+        <p className="mt-4 text-[10px] font-medium text-white/60">by Rajmudra</p>
       </div>
     </a>
   )
