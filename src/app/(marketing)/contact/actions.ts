@@ -44,7 +44,7 @@ export async function submitEnquiry(
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
     })
     await transport.sendMail({
-      from: process.env.SMTP_FROM || "NNAWCA <noreply@nnawca.com>",
+      from: process.env.SMTP_FROM || "NNAWCA <noreply@nnawca.org>",
       to: CONTACT_INBOX,
       replyTo: `${name} <${email}>`,
       subject: subject ? `[Enquiry] ${subject}` : `[Enquiry] from ${name}`,

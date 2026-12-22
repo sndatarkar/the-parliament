@@ -13,7 +13,7 @@ function ensureConfigured(): boolean {
     configured = false
     return false
   }
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@nnawca.com", pub, priv)
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@nnawca.org", pub, priv)
   configured = true
   return true
 }

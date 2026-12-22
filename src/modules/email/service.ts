@@ -39,15 +39,15 @@ interface PreferenceFlags {
 }
 
 const FROM_BY_CATEGORY: Record<EmailCategory, string> = {
-  transactional: "NNAWCA <noreply@nnawca.com>",
-  lifecycle: "NNAWCA Community <community@nnawca.com>",
-  reminder: "NNAWCA <community@nnawca.com>",
-  wish: "NNAWCA Community <community@nnawca.com>",
-  engagement: "NNAWCA Community <community@nnawca.com>",
-  digest: "NNAWCA Community <community@nnawca.com>",
-  admin: "NNAWCA Admin <admin@nnawca.com>",
-  institutional: "NNAWCA <community@nnawca.com>",
-  marketing: "NNAWCA Community <community@nnawca.com>",
+  transactional: "NNAWCA <noreply@nnawca.org>",
+  lifecycle: "NNAWCA Community <community@nnawca.org>",
+  reminder: "NNAWCA <community@nnawca.org>",
+  wish: "NNAWCA Community <community@nnawca.org>",
+  engagement: "NNAWCA Community <community@nnawca.org>",
+  digest: "NNAWCA Community <community@nnawca.org>",
+  admin: "NNAWCA Admin <admin@nnawca.org>",
+  institutional: "NNAWCA <community@nnawca.org>",
+  marketing: "NNAWCA Community <community@nnawca.org>",
 }
 
 // Re-engagement mail budget: at most this many of the CAPPED_CATEGORIES per
@@ -94,7 +94,7 @@ export function buildMailPayload(m: {
 }) {
   return {
     // The SMTP mailbox can only send as its own domain — sending as an
-    // unowned domain (e.g. @nnawca.com) is rejected ("Sender address
+    // unowned domain (e.g. @example.com) is rejected ("Sender address
     // rejected: Domain not found"). Prefer the authenticated SMTP_FROM; fall
     // back to the per-category address only when SMTP_FROM isn't configured.
     from: process.env.SMTP_FROM || FROM_BY_CATEGORY[m.category],
@@ -105,7 +105,7 @@ export function buildMailPayload(m: {
     headers:
       m.category !== "transactional"
         ? {
-            "List-Unsubscribe": `<mailto:unsubscribe@nnawca.com?subject=unsubscribe-${m.category}>, <${process.env.AUTH_URL || ""}/api/email/unsubscribe?token=${m.unsubscribeToken ?? ""}>`,
+            "List-Unsubscribe": `<mailto:unsubscribe@nnawca.org?subject=unsubscribe-${m.category}>, <${process.env.AUTH_URL || ""}/api/email/unsubscribe?token=${m.unsubscribeToken ?? ""}>`,
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           }
         : undefined,
