@@ -1,8 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@/generated/prisma/client"
 import { colorAvatar } from "@/lib/avatar"
-
-const ANCHOR_EMAIL = "sndatarkar@gmail.com"
+import { ANCHOR_EMAIL } from "@/modules/connections/anchor"
 
 export interface SuggestedPerson {
   id: string
