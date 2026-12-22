@@ -38,6 +38,7 @@ import Image from "next/image"
 import { AdCard } from "@/components/shared/AdCard"
 import { showSidebarAd } from "@/config/ad-sets"
 import { PeopleYouMayKnow } from "./PeopleYouMayKnow"
+import { PhotoReminder } from "./PhotoReminder"
 
 export type SuggestedConnection = {
   id: string
@@ -97,6 +98,8 @@ export type ViewerCard = {
   name: string
   username: string | null
   photoUrl: string
+  /** Still on a default avatar: the feed shows PhotoReminder. */
+  needsPhoto?: boolean
   coverUrl: string | null
   headline: string
   batch: string
@@ -488,6 +491,8 @@ export function FeedContent({
             )}
             {/* Active admin announcement */}
             {announcement && <AnnouncementBanner a={announcement} />}
+
+            {viewer?.needsPhoto && <PhotoReminder avatar={viewer.photoUrl} />}
 
             {/* Standard compose trigger */}
             <ComposeTrigger

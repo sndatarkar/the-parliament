@@ -19,3 +19,9 @@ export function colorAvatar(seed: string): string {
   const color = AVATAR_COLORS[hash(seed) % AVATAR_COLORS.length]
   return `${AVATAR_BASE}${color}.png`
 }
+
+/** True when a stored photo URL is a generated placeholder, not the member's own
+ *  photo. Signup stores a default avatar, so "has a photoUrl" doesn't mean "has a photo". */
+export function isDefaultAvatar(url: string): boolean {
+  return /\/(avatars|avatar-icons)\/sd-[a-z]+\.png$/.test(url) || url.startsWith("https://ui-avatars.com/")
+}

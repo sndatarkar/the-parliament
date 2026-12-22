@@ -1,4 +1,4 @@
-import { colorAvatar } from "@/lib/avatar"
+import { colorAvatar, isDefaultAvatar } from "@/lib/avatar"
 import { Suspense } from "react"
 import { FeedContent, type ViewerCard, type SuggestedConnection, type NewsItem } from "./feed-content"
 import type { FeedPost } from "@/components/shared/FeedCard"
@@ -119,6 +119,7 @@ async function FeedData({ tab, pinnedNewId, tag }: { tab?: string; pinnedNewId?:
         username: u.username ?? null,
         photoUrl:
           u.profile?.photoUrl || colorAvatar(viewer?.id ?? name),
+        needsPhoto: !u.profile?.photoUrl || isDefaultAvatar(u.profile.photoUrl),
         coverUrl: u.profile?.coverUrl ?? null,
         membership: tier,
         headline: u.profile?.headline ?? "",
