@@ -1,4 +1,4 @@
-// House product ads — Timewheel's own products, each matched to the page where
+// House product ads — Rajmudra Media's own products, each matched to the page where
 // its buyer already is (contextual, not rotated everywhere):
 //
 //   ticketDino   → events (list rail, event detail, create-event modal, host view)
@@ -36,13 +36,13 @@ export interface HouseProduct {
   placements: AdPlacement[]
 }
 
-const TIMEWHEEL = "https://timewheel.co.in"
+const RAJMUDRA = "https://rajmudramedia.com"
 
 export const HOUSE_PRODUCTS: Record<HouseProductKey, HouseProduct> = {
   ticketDino: {
     id: "hp-ticketdino",
     name: "TicketDino",
-    url: `${TIMEWHEEL}/products/ticket-dino`,
+    url: `${RAJMUDRA}/products/ticket-dino`,
     icon: "ticket",
     headline: "Sell tickets for your next event",
     body: "Ticketing, registrations and payments for your events — all in one place.",
@@ -55,7 +55,7 @@ export const HOUSE_PRODUCTS: Record<HouseProductKey, HouseProduct> = {
   alluminaty: {
     id: "hp-alluminaty",
     name: "Alluminaty",
-    url: `${TIMEWHEEL}/products/alluminaty`,
+    url: `${RAJMUDRA}/products/alluminaty`,
     icon: "community",
     headline: "Run your own community like this",
     body: "The platform behind this network — groups, events, feed and memberships for your alumni or club.",
@@ -68,7 +68,7 @@ export const HOUSE_PRODUCTS: Record<HouseProductKey, HouseProduct> = {
   ezshop: {
     id: "hp-ezshop",
     name: "EZShop",
-    url: `${TIMEWHEEL}/products/ezshop`,
+    url: `${RAJMUDRA}/products/ezshop`,
     icon: "shop",
     headline: "Take your business online",
     body: "Your own online store — list products, take orders and get paid.",
@@ -81,7 +81,7 @@ export const HOUSE_PRODUCTS: Record<HouseProductKey, HouseProduct> = {
   coffeeToffee: {
     id: "hp-coffeetoffee",
     name: "Coffee & Toffee",
-    url: `${TIMEWHEEL}/coffee-and-toffee`,
+    url: `${RAJMUDRA}/coffee-and-toffee`,
     icon: "coffee",
     headline: "Coffee & Toffee",
     body: "",
@@ -94,7 +94,7 @@ export const HOUSE_PRODUCTS: Record<HouseProductKey, HouseProduct> = {
 }
 
 /**
- * Destination with UTM tags so Timewheel's analytics can attribute traffic to
+ * Destination with UTM tags so Rajmudra's analytics can attribute traffic to
  * NNAWCA and to the slot it came from. Keeps any query the base URL already has.
  */
 export function houseProductHref(key: HouseProductKey, placement: AdPlacement): string {
