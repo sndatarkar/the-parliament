@@ -23,7 +23,7 @@ const host = storageHost();
 // Sentry ingest (*.sentry.io — client error/trace reporting, else CSP silently
 // blocks it), LiveKit over https AND wss (*.livekit.cloud — video calling fetches
 // region settings + opens a signaling WebSocket; CSP silently blocks the call
-// otherwise), and https: images (unsplash / ui-avatars / supabase / cover hosts).
+// otherwise), and https: images (unsplash / default avatars / supabase / cover hosts).
 // ponytail: 'unsafe-inline' stays in script-src/style-src because Next injects inline
 // scripts/styles today. Enforcing WITH unsafe-inline still blocks external/injected
 // script origins, object/base/frame — a real gain. Upgrade path: switch Next to
@@ -99,7 +99,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "website-assets.shubhamdatarkar.com" },
       { protocol: "https", hostname: "shubhamdatarkar.com" }, // sponsor brand icon (chat avatar)
-      { protocol: "https", hostname: "ui-avatars.com" },
+      { protocol: "https", hostname: "nnawca.org" }, // default avatars (lib/avatar.ts)
+      { protocol: "https", hostname: "ui-avatars.com" }, // may still be stored on old rows
       // User uploads (post media, avatars, covers) — Supabase storage host.
       ...(host ? [{ protocol: "https" as const, hostname: host }] : []),
       // Fallback: any Supabase project host if the env var is unset at build.

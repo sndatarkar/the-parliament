@@ -1,6 +1,8 @@
+// Served from public/avatars. Absolute, because the URL is stored on the profile at
+// signup and is also fetched by the share-image renderers, which can't resolve a path.
 // Deterministic default avatar (a colour icon) used instead of initials when a
 // user hasn't uploaded a photo. Stable per seed (usually the user id).
-const AVATAR_BASE = "https://website-assets.shubhamdatarkar.com/images/sd/website/icons/avatar-icons/sd-"
+const AVATAR_BASE = "https://nnawca.org/avatars/sd-"
 
 export const AVATAR_COLORS = [
   "orange", "amber", "lime", "teal", "blue", "indigo",

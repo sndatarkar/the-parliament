@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma"
 import { uploadGalleryImage, deleteStorageObject } from "@/lib/supabase-storage"
 import { canManageAlbum, mapGalleryAlbum, mapGalleryImage } from "./mappers"
@@ -279,7 +280,7 @@ export async function enrichUploaders(images: GalleryImageDTO[]): Promise<Galler
     where: { id: { in: ids } },
     select: { id: true, displayName: true, legalName: true, profile: { select: { photoUrl: true } } },
   })
-  const byId = new Map(users.map((u) => [u.id, { name: u.displayName || u.legalName, avatarUrl: u.profile?.photoUrl ?? null }]))
+  const byId = new Map(users.map((u) => [u.id, { name: u.displayName || u.legalName, avatarUrl: u.profile?.photoUrl || colorAvatar(u.id) }]))
   return images.map((i) => {
     const u = i.uploadedById ? byId.get(i.uploadedById) : null
     return u ? { ...i, uploaderName: u.name, uploaderAvatarUrl: u.avatarUrl } : i

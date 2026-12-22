@@ -1,5 +1,6 @@
 "use client"
 
+import { colorAvatar } from "@/lib/avatar"
 import { useState, useRef, useEffect, useCallback } from "react"
 import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -478,7 +479,7 @@ export default function ConversationView({
   }
 
   const isDarkTheme = theme.dark ?? false
-  const avatar = otherUser.avatar ?? "/default-avatar.png"
+  const avatar = otherUser.avatar ?? colorAvatar(otherUser.id)
 
   const lastMineId = [...messages].reverse().find((m) => m.senderId === viewerId)?.id
   const lastMine = messages.find((m) => m.id === lastMineId)

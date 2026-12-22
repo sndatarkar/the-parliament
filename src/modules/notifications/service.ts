@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { after } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { redis } from "@/lib/redis"
@@ -333,7 +334,7 @@ export async function listNotifications(
       where: { id: { in: ids } },
       select: { id: true, profile: { select: { photoUrl: true } } },
     })
-    for (const u of users) if (u.profile?.photoUrl) avatarById.set(u.id, u.profile.photoUrl)
+    for (const u of users) avatarById.set(u.id, u.profile?.photoUrl || colorAvatar(u.id))
   }
 
   return rows.map(({ actorIds, ...r }) => ({

@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma";
 import { ForbiddenError } from "@/lib/errors";
 import { assertCanInteract, createComment } from "@/modules/feed/posts";
@@ -194,6 +195,6 @@ export async function listSubmissions(challengeId: string, take = 60) {
     imageUrl: publicUrlFor(r.imageKey),
     username: r.user.username,
     name: r.user.displayName || r.user.legalName || "Alum",
-    avatarUrl: r.user.profile?.photoUrl ?? null,
+    avatarUrl: r.user.profile?.photoUrl || colorAvatar(r.user.username ?? r.imageKey),
   }));
 }

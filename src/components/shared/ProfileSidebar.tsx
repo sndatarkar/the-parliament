@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import type { ReactNode } from "react"
 import { optionalUser } from "@/modules/auth/session"
 import { loadViewer } from "@/lib/viewer"
@@ -18,7 +19,7 @@ export async function getSidebarViewer(): Promise<SidebarViewer | null> {
     name,
     username: u.username ?? null,
     photoUrl:
-      u.profile?.photoUrl ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`,
+      u.profile?.photoUrl || colorAvatar(session.id),
     coverUrl: u.profile?.coverUrl ?? null,
     headline: u.profile?.headline ?? "",
     posts: u._count.posts,

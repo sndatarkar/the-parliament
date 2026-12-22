@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import type { ReactNode } from "react"
 import Image from "next/image"
 import { SidebarFooter } from "./SidebarFooter"
@@ -38,7 +39,7 @@ export function ProfileSidebarView({
 }) {
   const name = viewer?.name ?? "Guest"
   const photo =
-    viewer?.photoUrl ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`
+    viewer?.photoUrl || colorAvatar(name)
   const profileHref = viewer?.username ? `/${viewer.username}` : "/profile/edit"
   const statTrio = stats ?? [
     { label: "Post", value: viewer?.posts ?? 0 },

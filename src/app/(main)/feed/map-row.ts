@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import type { getFeed } from "@/modules/feed/query"
 import type { FeedPost, FeedMembership, BorderType } from "@/components/shared/FeedCard"
 import type { MediaItem } from "@/components/shared/MediaGallery"
@@ -123,7 +124,7 @@ export function mapRowToFeedPost(row: FeedRow, followingIds?: Set<string>, viewe
   // anon → icon avatar (FeedCard renders anonIcon); real avatar otherwise.
   const avatar = anon
     ? ""
-    : author.profile?.photoUrl ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`
+    : author.profile?.photoUrl || colorAvatar(author.id)
 
   const savedRows = (row as { savedBy?: { userId: string }[] }).savedBy ?? []
   const vr = (row as { viewerReaction?: string | null }).viewerReaction ?? null
@@ -216,8 +217,7 @@ export function mapRowToFeedPost(row: FeedRow, followingIds?: Set<string>, viewe
               authorName: repostOf.author.displayName || repostOf.author.legalName,
               authorUsername: repostOf.author.username ?? undefined,
               avatar:
-                repostOf.author.profile?.photoUrl ??
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(repostOf.author.displayName || repostOf.author.legalName)}`,
+                repostOf.author.profile?.photoUrl || colorAvatar(repostOf.author.username ?? repostOf.id),
               timestamp: relativeTime(repostOf.createdAt),
               text: repostOf.body ?? undefined,
               image: mediaUrls(repostOf.media)[0],

@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma"
 import { ForbiddenError } from "@/modules/auth/session"
 import { awardKarma } from "@/modules/karma/ledger"
@@ -187,7 +188,7 @@ function toMentionTarget(u: {
     username: u.username,
     displayName: name,
     avatarUrl:
-      u.profile?.photoUrl ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`,
+      u.profile?.photoUrl || colorAvatar(u.id),
     headline: u.profile?.headline ?? null,
     batchLabel,
     isVerified: u.isVerified,

@@ -1,5 +1,6 @@
 "use client"
 
+import { colorAvatar } from "@/lib/avatar"
 import { memo, useCallback, useEffect, useRef, useState, useTransition, type Dispatch, type SetStateAction } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -491,8 +492,7 @@ export function FeedContent({
             {/* Standard compose trigger */}
             <ComposeTrigger
               avatar={
-                viewer?.photoUrl ??
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(viewer?.name ?? userName)}`
+                viewer?.photoUrl || colorAvatar(viewerId ?? userName)
               }
             />
 

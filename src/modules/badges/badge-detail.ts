@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma";
 import { slugToKey } from "./slug";
 import { unlockRankFor } from "./ranks";
@@ -87,7 +88,7 @@ export async function getBadgeDetail(slug: string, viewerId?: string): Promise<B
       userId: r.user.id,
       username: r.user.username,
       name: r.user.displayName || r.user.legalName || "Alumnus",
-      photoUrl: r.user.profile?.photoUrl ?? null,
+      photoUrl: r.user.profile?.photoUrl || colorAvatar(r.user.id),
       houseName: r.user.profile?.house?.name ?? null,
       houseColor: r.user.profile?.house?.colorHex ?? null,
       batchLabel: batchLabel(r.user.profile?.batch ?? null),

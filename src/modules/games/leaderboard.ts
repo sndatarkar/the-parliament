@@ -4,6 +4,7 @@
  * from the Prisma fetch so the grouping logic needs no DB.
  */
 
+import { colorAvatar } from "@/lib/avatar"
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { type GameKey, launchDate } from "@/config/games";
@@ -234,7 +235,7 @@ export async function fetchWindowScores(gameId: string, start: Date, end: Date):
     houseLabel: s.user.profile?.house?.name ?? null,
     houseColor: s.user.profile?.house?.colorHex ?? null,
     batchLabel: s.user.profile?.batch?.label ?? null,
-    avatarUrl: s.user.profile?.photoUrl ?? null,
+    avatarUrl: s.user.profile?.photoUrl || colorAvatar(s.userId),
   }));
 }
 
