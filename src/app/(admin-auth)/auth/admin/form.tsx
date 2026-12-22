@@ -29,7 +29,7 @@ function AdminLoginInner() {
     })
 
     if (result?.error) {
-      setError("Fuck off, if you are not Shubham Datarkar, before i send your IP Address to him.")
+      setError("Invalid email or password")
       setLoading(false)
       return
     }
