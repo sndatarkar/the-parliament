@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireUser } from "@/modules/auth/session"
 import { prisma } from "@/lib/prisma"
+import { isDefaultAvatar } from "@/lib/avatar"
 import { uploadAvatar, isAllowedImage } from "@/lib/supabase-storage"
 import { enforceRateLimit, RateLimitedError } from "@/lib/rate-limit"
 import { announceProfilePhotoChange } from "@/modules/feed/posts"
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
     // Auto-post the new photo on their feed. Never let a feed failure break the
     // upload — the photo is already saved above.
     try {
-      await announceProfilePhotoChange(user.id, photoUrl, !!prior?.photoUrl)
+      await announceProfilePhotoChange(user.id, photoUrl, !!prior?.photoUrl && !isDefaultAvatar(prior.photoUrl))
     } catch (e) {
       console.error("[photo announce] failed", e)
     }
