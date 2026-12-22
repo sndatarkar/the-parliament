@@ -592,7 +592,7 @@ export const defaultHomepageContent: HomepageContent = {
       },
     ],
     contact: {
-      email: "contact@nnawca.org",
+      email: "admin@nnawca.org",
       socialLinks: [
         { label: "Facebook", url: "#" },
         { label: "Twitter", url: "#" },

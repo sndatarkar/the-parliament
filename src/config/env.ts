@@ -16,7 +16,7 @@ export const env = {
   smtpPort: Number(process.env.SMTP_PORT ?? "587"),
   smtpUser: process.env.SMTP_USER ?? "",
   smtpPass: process.env.SMTP_PASS ?? "",
-  smtpFrom: process.env.SMTP_FROM ?? "noreply@nnawca.org",
+  smtpFrom: process.env.SMTP_FROM ?? "admin@nnawca.org",
   r2Endpoint: process.env.R2_ENDPOINT ?? "",
   r2AccessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
   r2SecretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",

@@ -39,15 +39,15 @@ interface PreferenceFlags {
 }
 
 const FROM_BY_CATEGORY: Record<EmailCategory, string> = {
-  transactional: "NNAWCA <noreply@nnawca.org>",
-  lifecycle: "NNAWCA Community <community@nnawca.org>",
-  reminder: "NNAWCA <community@nnawca.org>",
-  wish: "NNAWCA Community <community@nnawca.org>",
-  engagement: "NNAWCA Community <community@nnawca.org>",
-  digest: "NNAWCA Community <community@nnawca.org>",
+  transactional: "NNAWCA <admin@nnawca.org>",
+  lifecycle: "NNAWCA Community <admin@nnawca.org>",
+  reminder: "NNAWCA <admin@nnawca.org>",
+  wish: "NNAWCA Community <admin@nnawca.org>",
+  engagement: "NNAWCA Community <admin@nnawca.org>",
+  digest: "NNAWCA Community <admin@nnawca.org>",
   admin: "NNAWCA Admin <admin@nnawca.org>",
-  institutional: "NNAWCA <community@nnawca.org>",
-  marketing: "NNAWCA Community <community@nnawca.org>",
+  institutional: "NNAWCA <admin@nnawca.org>",
+  marketing: "NNAWCA Community <admin@nnawca.org>",
 }
 
 // Re-engagement mail budget: at most this many of the CAPPED_CATEGORIES per
@@ -105,7 +105,7 @@ export function buildMailPayload(m: {
     headers:
       m.category !== "transactional"
         ? {
-            "List-Unsubscribe": `<mailto:unsubscribe@nnawca.org?subject=unsubscribe-${m.category}>, <${process.env.AUTH_URL || ""}/api/email/unsubscribe?token=${m.unsubscribeToken ?? ""}>`,
+            "List-Unsubscribe": `<mailto:admin@nnawca.org?subject=unsubscribe-${m.category}>, <${process.env.AUTH_URL || ""}/api/email/unsubscribe?token=${m.unsubscribeToken ?? ""}>`,
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           }
         : undefined,

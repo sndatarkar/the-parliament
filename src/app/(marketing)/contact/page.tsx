@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 
 // {{PLACEHOLDER}} — confirm the real public contact details round-2.
 const INFO = [
-  { icon: Mail, label: "Email", value: "contact@nnawca.org", href: "mailto:contact@nnawca.org", accent: 0 as const },
-  { icon: MessageCircle, label: "Membership", value: "membership@nnawca.org", href: "mailto:membership@nnawca.org", accent: 1 as const },
+  { icon: Mail, label: "Email", value: "admin@nnawca.org", href: "mailto:admin@nnawca.org", accent: 0 as const },
+  { icon: MessageCircle, label: "Membership", value: "admin@nnawca.org", href: "mailto:admin@nnawca.org", accent: 1 as const },
   { icon: MapPin, label: "Based in", value: "Nagpur, Maharashtra, India", accent: 3 as const },
   { icon: Clock, label: "Response time", value: "Within 1–2 days", accent: 2 as const },
 ]

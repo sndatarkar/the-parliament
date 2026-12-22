@@ -92,7 +92,7 @@ export default function TermsPage() {
         {
           heading: "Contact",
           body: [
-            "Questions about these terms? Email contact@nnawca.org, or write to NNAWCA, {{registered address}}, Nagpur, Maharashtra, India.",
+            "Questions about these terms? Email admin@nnawca.org, or write to NNAWCA, {{registered address}}, Nagpur, Maharashtra, India.",
           ],
         },
       ]}

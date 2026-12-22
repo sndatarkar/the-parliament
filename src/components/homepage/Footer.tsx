@@ -10,7 +10,7 @@ interface FooterProps {
 
 export function Footer({
   columns = [],
-  email = "contact@nnawca.org",
+  email = "admin@nnawca.org",
   socialLinks = [],
 }: FooterProps) {
   return (
