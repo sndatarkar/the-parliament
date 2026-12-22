@@ -1,7 +1,19 @@
-// The house sponsor for the value-first "always-on" slots — the email footer and
-// the pinned Messages/Notifications card. One advertiser fills both:
-// Shubham Datarkar (digital marketing + web development). Copy/CTA live here so
-// both surfaces + the admin dashboard stay in sync.
+// The house sponsors for the value-first "always-on" slots: Rajmudra Media fills
+// the email footer, Shubham Datarkar the pinned Messages/Notifications card.
+// Copy/CTA live here so the surfaces + the admin dashboard stay in sync.
+
+export const RAJMUDRA_AD = {
+  /** Tracking id for the email slot — registered in config/ad-tracking.ts. */
+  id: "ad-rajmudra",
+  advertiser: "Rajmudra Media",
+  tagline: "Websites, apps, SEO and ads, all from one team.",
+  cta: "See our work",
+  baseUrl: "https://rajmudramedia.com",
+} as const
+
+export function rajmudraHref(placement: string): string {
+  return `${RAJMUDRA_AD.baseUrl}?utm_source=nnawca&utm_medium=${encodeURIComponent(placement)}&utm_campaign=alumni_sponsor`
+}
 
 export const SHUBHAM_DATARKAR_AD = {
   /** Tracking id — registered in config/ad-tracking.ts (knownAdIds + catalog). */

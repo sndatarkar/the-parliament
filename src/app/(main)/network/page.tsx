@@ -156,7 +156,7 @@ export default async function NetworkPage() {
       recentActivity={realActivity}
       suggestedEvents={realEvents}
       chapters={chapters}
-      adRail={<AdRail set="content" />}
+      adRail={<AdRail set="rajmudra" />}
     />
   )
 }
