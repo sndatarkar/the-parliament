@@ -8,7 +8,8 @@
 //   seoAi   → /feed, /feed/[postId]
 //   website → /badges, /badges/[slug]
 //   (events/groups/community/business carry Timewheel house products — house-products.ts)
-//   content → /gallery, /gallery/[slug], /store, /connections, /leaderboard, /network
+//   content → /gallery, /gallery/[slug], /store, /leaderboard
+//   rajmudra → /connections, /network
 //
 // ponytail: static config, not a DB/admin surface. These are house ads for one
 // advertiser. Add an Ad model only when ads need targeting, scheduling,
@@ -16,6 +17,9 @@
 // Timewheel art still lives on the asset CDN (it serves fine; we just can't
 // upload there any more). The audit sets are served from public/ads instead —
 // 15 creatives at ~30KB each, so self-hosting costs less than a CDN round trip.
+
+import { RAJMUDRA_AD, rajmudraHref } from "./sponsor-ads"
+
 const CDN = "https://website-assets.shubhamdatarkar.com/nnawca/ad"
 const LOCAL = "/ads"
 
@@ -32,7 +36,7 @@ export interface AdSet {
   height: number
 }
 
-export type AdSetKey = "seoAi" | "website" | "content" | "timewheel"
+export type AdSetKey = "seoAi" | "website" | "content" | "timewheel" | "rajmudra"
 
 // Colourways exported for every audit creative, in rotation order.
 const COLORS = ["blue", "green", "orange", "pink", "yellow"] as const
@@ -81,6 +85,12 @@ export const AD_SETS: Record<AdSetKey, AdSet> = {
     width: 680,
     height: 1000,
   },
+  rajmudra: {
+    creatives: [{ src: `${LOCAL}/rajmudra-sidebar.webp`, alt: `${RAJMUDRA_AD.advertiser}: Build it. Own it. ${RAJMUDRA_AD.tagline}` }],
+    href: rajmudraHref("sidebar"),
+    width: 720,
+    height: 1280,
+  },
 }
 
 export const ROTATION_MS = 60 * 60 * 1000 // 1 hour
@@ -92,6 +102,7 @@ const SET_OFFSET: Record<AdSetKey, number> = {
   website: 1,
   content: 2,
   timewheel: 3,
+  rajmudra: 0,
 }
 
 /**

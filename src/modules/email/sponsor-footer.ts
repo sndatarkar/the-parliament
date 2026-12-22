@@ -6,7 +6,8 @@
 // Pure string work — no DB. The send path (email/service.ts) calls injectEmailSponsor
 // on the rendered HTML and records the impression separately.
 
-import { sponsorHref } from "@/config/sponsor-ads"
+import { RAJMUDRA_AD, rajmudraHref } from "@/config/sponsor-ads"
+import { BUILDER_CREDIT } from "@/lib/email-layout"
 
 // Categories that carry the footer. Excludes transactional (receipts/auth),
 // admin (internal ops), and institutional (official association comms).
@@ -31,14 +32,20 @@ const FONT =
 export const EMAIL_FOOTER_ANCHOR =
   '<tr><td style="font-size:0;line-height:0"><div style="display:flex;height:2px">'
 
-// Copy is authored inline (with HTML entities) so the markup is always valid.
+const SITE = process.env.AUTH_URL || "https://nnawca.org"
+
+// The banner is decorative brand art; everything a reader needs (who, what, the
+// link) is live text below it, because many mail clients block images. PNG, not
+// WebP: Outlook can't show WebP.
 function sponsorStripHtml(): string {
-  const url = sponsorHref("email")
-  return `<tr><td style="padding:2px 32px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #EEF1F6"><tr><td style="padding:16px 0 2px">
-<p style="margin:0 0 6px;font-family:${FONT};font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#AAB2C0">Sponsored</p>
-<p style="margin:0 0 10px;font-family:${FONT};font-size:13.5px;line-height:1.62;color:#43506B"><strong style="color:#0C1D3D">Shubham Datarkar &mdash; Web &amp; Digital Marketing.</strong> Websites that turn visitors into customers &mdash; plus SEO &amp; ads to get your business found.</p>
-<a href="${url}" style="font-family:${FONT};font-size:13px;font-weight:700;color:#009AE4;text-decoration:none">Get a free consultation &rarr;</a>
+  const url = rajmudraHref("email")
+  return `<tr><td style="padding:2px 32px 26px">
+<p style="margin:0 0 8px;font-family:${FONT};font-size:11px;color:#6B7688">Sponsored by ${RAJMUDRA_AD.advertiser}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFF3E0" style="background:#FFF3E0">
+<tr><td bgcolor="#FF5000" style="background:#FF5000;font-size:0;line-height:0"><a href="${url}" style="text-decoration:none"><img src="${SITE}/ads/rajmudra-email.png" width="536" alt="Build it. Own it." style="display:block;width:100%;height:auto;border:0;font-family:${FONT};font-size:28px;line-height:1.6;font-weight:700;color:#ffffff;text-align:center"></a></td></tr>
+<tr><td align="center" style="padding:20px 20px 24px">
+<p style="margin:0 0 16px;font-family:${FONT};font-size:15px;font-weight:600;line-height:1.5;color:#1E120D">${RAJMUDRA_AD.tagline}</p>
+<a href="${url}" style="display:inline-block;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;background:#1E120D;text-decoration:none;border-radius:2px;padding:12px 24px">${RAJMUDRA_AD.cta}</a>
 </td></tr></table>
 </td></tr>`
 }
@@ -52,5 +59,5 @@ function sponsorStripHtml(): string {
 export function injectEmailSponsor(html: string, category: string): string {
   if (!isSponsoredEmailCategory(category)) return html
   if (!html.includes(EMAIL_FOOTER_ANCHOR)) return html
-  return html.replace(EMAIL_FOOTER_ANCHOR, sponsorStripHtml() + EMAIL_FOOTER_ANCHOR)
+  return html.replace(BUILDER_CREDIT, "").replace(EMAIL_FOOTER_ANCHOR, sponsorStripHtml() + EMAIL_FOOTER_ANCHOR)
 }

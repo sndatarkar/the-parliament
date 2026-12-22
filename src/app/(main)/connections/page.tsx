@@ -14,7 +14,7 @@ export default async function ConnectionsPage() {
       following={data.following}
       followers={data.followers}
       suggestions={data.suggestions}
-      adRail={<AdRail set="content" />}
+      adRail={<AdRail set="rajmudra" />}
     />
   )
 }

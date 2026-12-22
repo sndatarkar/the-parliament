@@ -8,7 +8,7 @@
 
 import { FEED_ADS } from "./feed-ads"
 import { AD_SETS } from "./ad-sets"
-import { SHUBHAM_DATARKAR_AD, sponsorHref } from "./sponsor-ads"
+import { RAJMUDRA_AD, SHUBHAM_DATARKAR_AD, rajmudraHref, sponsorHref } from "./sponsor-ads"
 import { HOUSE_PRODUCTS, houseProductHref, type HouseProductKey } from "./house-products"
 
 /** Sellable placements. `feed` + `sidebar` render today; `email`/`alerts`/
@@ -35,7 +35,8 @@ export function knownAdIds(): Set<string> {
   const ids = new Set<string>()
   for (const ad of FEED_ADS) ids.add(ad.id)
   for (const key of Object.keys(AD_SETS)) ids.add(key)
-  ids.add(SHUBHAM_DATARKAR_AD.id) // house sponsor for the email + alerts slots
+  ids.add(SHUBHAM_DATARKAR_AD.id) // house sponsor for the alerts slot
+  ids.add(RAJMUDRA_AD.id) // house sponsor for the email slot
   for (const p of Object.values(HOUSE_PRODUCTS)) ids.add(p.id)
   return ids
 }
@@ -54,6 +55,7 @@ const SIDEBAR_SET_LABELS: Record<string, string> = {
   website: "Website Audit",
   content: "Content Audit",
   timewheel: "Timewheel Internet",
+  rajmudra: "Rajmudra Media",
 }
 
 export interface AdCatalogEntry {
@@ -79,13 +81,11 @@ export function adCatalog(): AdCatalogEntry[] {
     name: SIDEBAR_SET_LABELS[key] ?? key,
     href: AD_SETS[key as keyof typeof AD_SETS].href,
   }))
-  // House sponsor (Shubham Datarkar) fills the email footer + the pinned Alerts card.
-  const sponsor: AdCatalogEntry[] = (["email", "alerts"] as const).map((placement) => ({
-    adId: SHUBHAM_DATARKAR_AD.id,
-    placement,
-    name: SHUBHAM_DATARKAR_AD.advertiser,
-    href: sponsorHref(placement),
-  }))
+  // House sponsors: Rajmudra fills the email footer, Shubham Datarkar the pinned Alerts card.
+  const sponsor: AdCatalogEntry[] = [
+    { adId: RAJMUDRA_AD.id, placement: "email", name: RAJMUDRA_AD.advertiser, href: rajmudraHref("email") },
+    { adId: SHUBHAM_DATARKAR_AD.id, placement: "alerts", name: SHUBHAM_DATARKAR_AD.advertiser, href: sponsorHref("alerts") },
+  ]
   // Timewheel house products, one row per placement each actually renders in.
   const house: AdCatalogEntry[] = (Object.keys(HOUSE_PRODUCTS) as HouseProductKey[]).flatMap((key) =>
     HOUSE_PRODUCTS[key].placements.map((placement) => ({

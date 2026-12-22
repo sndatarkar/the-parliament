@@ -17,6 +17,8 @@
 // ponytail: not full VML-bulletproofed — audience is Gmail/Apple-heavy. Add VML
 // button fallbacks only if Outlook-on-Windows turns out to matter.
 
+import { rajmudraHref } from "@/config/sponsor-ads"
+
 export const CONTACT_EMAIL = "admin@nnawca.org"
 export const LEGAL_NAME = "Nagpur Navodaya Alumni Welfare and Charitable Association"
 const SITE = process.env.AUTH_URL || "https://nnawca.org"
@@ -107,6 +109,10 @@ export interface ShellOpts {
 
 const stripTags = (s: string): string => s.replace(/<[^>]+>/g, "")
 
+/** Builder credit under the footer. Mail that carries the full sponsor block drops
+ *  it (see sponsor-footer.ts), so Rajmudra shows once per email. */
+export const BUILDER_CREDIT = `<p style="margin:18px 0 8px;font-family:${FONT};font-size:11px;color:#6B7688">Website &amp; email by</p><a href="${rajmudraHref("email_credit")}" style="text-decoration:none"><img src="${SITE}/ads/rajmudra-logo.png" width="112" alt="Rajmudra Media" style="display:block;margin:0 auto;width:112px;height:auto;border:0;font-family:${FONT};font-size:13px;font-weight:700;color:#1E120D"></a>`
+
 export function emailShell(o: ShellOpts): string {
   const a = ACCENTS[o.accent]
   const heading = o.heading.replace(/<em>/g, `<em style="font-style:normal;color:${a.bar}">`)
@@ -139,6 +145,7 @@ ${o.body}
 <p style="margin:0 0 10px;font-family:${FONT};font-size:11.5px;color:#9aa3b2;line-height:1.9"><a href="${SITE}/about" style="color:#6b7280;text-decoration:none">About</a> · <a href="mailto:${CONTACT_EMAIL}" style="color:#6b7280;text-decoration:none">Contact</a> · <a href="${SITE}/privacy" style="color:#6b7280;text-decoration:none">Privacy</a> · <a href="${SITE}/terms" style="color:#6b7280;text-decoration:none">Terms</a>${manage}</p>
 ${o.reason ? `<p style="margin:0 0 6px;font-family:${FONT};font-size:11px;color:#B4BBC7">${o.reason}</p>` : ""}
 <p style="margin:0;font-family:${FONT};font-size:11px;color:#B4BBC7">© 2026 NNAWCA</p>
+${BUILDER_CREDIT}
 </td></tr>
 </table>
 </td></tr>

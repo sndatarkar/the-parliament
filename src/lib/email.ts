@@ -1,6 +1,8 @@
 import { emailShell, p, small, button, details, codeBox, bullets } from "@/lib/email-layout"
 import { deliver } from "@/modules/email/service"
 import type { EmailCategory } from "@/modules/email/templates"
+import { injectEmailSponsor, isSponsoredEmailCategory } from "@/modules/email/sponsor-footer"
+import { recordEmailSponsorImpression } from "@/modules/ads/service"
 
 type EmailTemplate<T> = {
   subject: (data: T) => string
@@ -692,13 +694,17 @@ export async function sendEmail<K extends keyof EmailTemplates>(
   userId?: string,
 ): Promise<void> {
   const { subject, text, html } = renderEmail(template, data)
-  await deliver({
+  const category = EMAIL_CATEGORY[template]
+  const result = await deliver({
     toAddress: to,
     userId,
-    category: EMAIL_CATEGORY[template],
+    category,
     templateCode: `code.${template}`,
     subject,
     text,
-    html,
+    html: injectEmailSponsor(html, category),
   })
+  if (result.messageId && userId && isSponsoredEmailCategory(category)) {
+    await recordEmailSponsorImpression(userId)
+  }
 }
