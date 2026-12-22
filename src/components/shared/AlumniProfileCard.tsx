@@ -66,6 +66,10 @@ export function AlumniProfileCard({ alumni, profileHref, verified, hideMembershi
     : "linear-gradient(120deg, #009ae4, #4fc3f7)"
   const houseTextColor = alumni.house === "Udaigiri" ? "#8a7a00" : houseColor
 
+  const words = alumni.name.trim().split(/\s+/)
+  const lastWord = words.pop()
+  const firstWords = words.join(" ")
+
   const batchShort = alumni.batch || alumni.batchLabel?.replace(/\s*Batch\s*$/i, "") || "—"
 
   return (
@@ -102,23 +106,24 @@ export function AlumniProfileCard({ alumni, profileHref, verified, hideMembershi
         </div>
 
         {/* Name */}
-        <h3 className="mt-1.5 flex items-center justify-center gap-1.5 text-[17px] font-bold text-gray-900">
+        <h3 className="mt-1.5 text-[17px] font-bold leading-snug text-gray-900">
           <Link href={href} className="text-inherit no-underline transition-colors duration-300 hover:text-brand">
-            {alumni.name}
+            {firstWords}{" "}
+            {/* Tick is glued to the last word, so it never drops onto a line of its own.
+                Tier-coloured from the shared seal source, matching feed/profile/messages. */}
+            <span className="whitespace-nowrap">
+              {lastWord}
+              {verified && <span className="ml-1.5 inline-block align-[-2px]"><VerifiedTick membership={membership} size={16} /></span>}
+            </span>
           </Link>
-          {verified && (
-            // Always tier-coloured from the shared seal source so a life member's
-            // badge is the same gold here as in the feed/profile/messages.
-            // tierColoredVerified is now the default and kept only for callers.
-            <VerifiedTick membership={membership} size={16} />
-          )}
         </h3>
 
         {/* Headline — reserve one line so cards stay the same height */}
-        <p className="mt-1 line-clamp-1 min-h-[18px] text-[13px] text-gray-500">{alumni.bio || " "}</p>
+        <p className="mb-3 mt-1 line-clamp-1 min-h-[18px] text-[13px] text-gray-500">{alumni.bio || " "}</p>
 
-        {/* Stat strip: Batch · House (· Member tier unless hidden) */}
-        <div className="-mx-[18px] my-3 flex items-stretch border-y border-gray-100">
+        {/* Stat strip: Batch · House (· Member tier unless hidden). Pinned down with the
+            buttons, so rows line up across cards when names wrap differently. */}
+        <div className="-mx-[18px] mb-3 mt-auto flex items-stretch border-y border-gray-100">
           <div className="flex-1 py-2.5">
             <p className="text-sm font-bold text-gray-900 tabular-nums leading-none">{batchShort}</p>
             <p className="mt-1 text-[10px] uppercase tracking-wide text-gray-400">Batch</p>
@@ -143,11 +148,10 @@ export function AlumniProfileCard({ alumni, profileHref, verified, hideMembershi
         {/* Extra footer info (role, mutual connections) */}
         {footer && <div className="mb-3">{footer}</div>}
 
-        {/* Buttons — pinned to the bottom so cards align */}
         {actions ? (
-          <div className="mt-auto flex flex-wrap justify-center gap-2">{actions}</div>
+          <div className="flex flex-wrap justify-center gap-2">{actions}</div>
         ) : (
-          <div className="mt-auto flex gap-2">
+          <div className="flex gap-2">
             <button className="flex-1 rounded-[4px] bg-brand px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-300 hover:bg-brand-600">
               Follow
             </button>
