@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer"
+import nodemailer, { type Transporter } from "nodemailer"
 import crypto from "node:crypto"
 import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -63,9 +63,9 @@ const CAPPED_CATEGORIES = new Set<EmailCategory>([
   "lifecycle",
 ])
 
-let cachedTransport: nodemailer.Transporter | null = null
+let cachedTransport: Transporter | null = null
 
-export function getTransport(): nodemailer.Transporter {
+export function getTransport(): Transporter {
   if (cachedTransport) return cachedTransport
   cachedTransport = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
