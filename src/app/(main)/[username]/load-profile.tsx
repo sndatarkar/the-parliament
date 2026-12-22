@@ -375,7 +375,7 @@ export async function loadProfile(handle: string, initialTab: TabKey) {
         downvotes: pt.downvoteCount,
         comments: pt.commentCount,
         shares: pt.shareCount,
-        avatar: a.profile?.photoUrl ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(a.displayName || a.legalName)}`,
+        avatar: a.profile?.photoUrl || colorAvatar(a.id),
         borderType: BORDER_MAP[ms] ?? "blue",
       }
       return { post, isAuthor: viewerId === a.id, initialSaved: false }

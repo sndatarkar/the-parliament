@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma"
 import { env } from "@/config/env"
 import { sendNotification } from "@/modules/notifications/service"
@@ -64,8 +65,7 @@ function mapUser(u: MappedUser, extra?: { since?: string; mutualCount?: number }
   const name = u.displayName || u.legalName
   const houseColor = u.profile?.house?.colorHex ?? "#94a3b8"
   const avatar =
-    u.profile?.photoUrl ??
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`
+    u.profile?.photoUrl || colorAvatar(u.id)
   return {
     id: u.username || u.id,
     userId: u.id,

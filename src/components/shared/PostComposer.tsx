@@ -1,5 +1,6 @@
 "use client"
 
+import { colorAvatar } from "@/lib/avatar"
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
@@ -374,7 +375,7 @@ export default function PostComposer({
               </div>
             ) : (
               <Image
-                src={me?.photoUrl ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(me?.name ?? "You")}`}
+                src={me?.photoUrl || colorAvatar("you")}
                 alt=""
                 width={44}
                 height={44}

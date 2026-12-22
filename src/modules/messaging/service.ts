@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma"
 import { redis } from "@/lib/redis"
 import { ForbiddenError } from "@/lib/errors"
@@ -126,7 +127,7 @@ export async function listConversations(viewerId: string): Promise<ConversationS
     const last = c.messages[0]
     return {
       id: c.id,
-      otherUser: { id: other.id, name: other.displayName || other.legalName, username: other.username, avatar: other.profile?.photoUrl ?? null, isVerified: other.isVerified, membership: other.membershipStatus },
+      otherUser: { id: other.id, name: other.displayName || other.legalName, username: other.username, avatar: other.profile?.photoUrl || colorAvatar(other.id), isVerified: other.isVerified, membership: other.membershipStatus },
       lastMessagePreview: last ? last.body || ((last.media as string[]).length ? "📷 Photo" : "") : "",
       lastMessageAt: c.lastMessageAt?.toISOString() ?? null,
       unreadCount: hidden ? 0 : unreadByConv.get(c.id) ?? 0,
@@ -191,7 +192,7 @@ export async function getConversationMeta(
       id: other.user.id,
       name: other.user.displayName || other.user.legalName,
       username: other.user.username,
-      avatar: other.user.profile?.photoUrl ?? null,
+      avatar: other.user.profile?.photoUrl || colorAvatar(other.user.id),
       isVerified: other.user.isVerified,
       membership: other.user.membershipStatus,
       headline: other.user.profile?.headline ?? null,

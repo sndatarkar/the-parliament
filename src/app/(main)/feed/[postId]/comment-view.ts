@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import type { listPostComments } from "@/modules/feed/query"
 import { formatBatch } from "../map-row"
 import type { CommentView } from "./comments-section"
@@ -29,8 +30,7 @@ function toView(
       isVerified: r.author.isVerified,
       membershipStatus: r.author.membershipStatus,
       avatarUrl:
-        r.author.profile?.photoUrl ??
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`,
+        r.author.profile?.photoUrl || colorAvatar(r.author.id),
       headline: r.author.profile?.headline ?? null,
       batch: formatBatch(r.author.profile?.batch) ?? null,
       isFollowedByViewer: followingIds.has(r.author.id),

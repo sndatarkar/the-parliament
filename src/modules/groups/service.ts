@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma"
 import { relativeTime } from "@/lib/relative-time"
 import { getDefaultSchoolId } from "@/lib/school"
@@ -200,7 +201,7 @@ export async function getGroupPageData(
     return {
       id: uid,
       name: nameOf(uid),
-      photoUrl: u?.profile?.photoUrl ?? null,
+      photoUrl: u?.profile?.photoUrl || colorAvatar(uid),
       yearsLabel: yearsLabel(u?.profile?.batch ?? null),
       role: roleByUser.get(uid) ?? "member",
       isVerified: u?.isVerified ?? false,
@@ -211,7 +212,7 @@ export async function getGroupPageData(
   const topContributors: GroupContributor[] = karma.map((k) => ({
     id: k.userId,
     name: nameOf(k.userId),
-    photoUrl: userMap.get(k.userId)?.profile?.photoUrl ?? null,
+    photoUrl: userMap.get(k.userId)?.profile?.photoUrl || colorAvatar(k.userId),
     karma: Math.round(Number(k.karmaBalance)),
   }))
 
@@ -232,7 +233,7 @@ export async function getGroupPageData(
     newMembers: newMemberIds.slice(0, 3).map((uid) => ({
       id: uid,
       name: nameOf(uid),
-      photoUrl: userMap.get(uid)?.profile?.photoUrl ?? null,
+      photoUrl: userMap.get(uid)?.profile?.photoUrl || colorAvatar(uid),
     })),
     newMemberCount,
   }

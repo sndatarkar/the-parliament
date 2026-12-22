@@ -56,7 +56,7 @@ export { ReactionBar } from "./feed-card/reaction-bar"
 
 // Repost-as-object (audit): the reshared original embedded beneath the reposter's
 // (optional) comment. `original` null → the viewer can't see it → tombstone.
-// external avatar/image hosts (ui-avatars, storage) → plain <img> like the OG ads.
+// external avatar/image hosts (default avatars, storage) → plain <img> like the OG ads.
 function RepostEmbed({ repost }: { repost: NonNullable<FeedPost["repost"]> }) {
   const o = repost.original
   return (

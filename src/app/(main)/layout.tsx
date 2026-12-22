@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { PrivateNavbar, type NavbarViewer } from "@/components/shared/PrivateNavbar"
 import { MobileTabBar } from "@/components/shared/MobileTabBar"
 import { PushRegistrar } from "@/components/shared/PushRegistrar"
@@ -42,8 +43,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         name,
         batch: u.profile?.batch?.label ? `Batch ${u.profile.batch.label}` : "—",
         avatar:
-          u.profile?.photoUrl ??
-          `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`,
+          u.profile?.photoUrl || colorAvatar(session.id),
         membership: tier,
         username: u.username ?? "",
         businessSlug: ownedBusiness?.slug ?? null,

@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { Suspense } from "react"
 import { FeedContent, type ViewerCard } from "@/app/(main)/feed/feed-content"
 import type { FeedPost } from "@/components/shared/FeedCard"
@@ -57,7 +58,7 @@ async function MentionData() {
       viewerCard = {
         name,
         username: u.username ?? null,
-        photoUrl: u.profile?.photoUrl ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`,
+        photoUrl: u.profile?.photoUrl || colorAvatar(viewer.id),
         coverUrl: u.profile?.coverUrl ?? null,
         membership: u.membershipStatus,
         headline: u.profile?.headline ?? "",

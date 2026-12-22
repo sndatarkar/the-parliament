@@ -1,5 +1,6 @@
 "use server"
 
+import { colorAvatar } from "@/lib/avatar"
 import { revalidatePath } from "next/cache"
 import { requireUser } from "@/modules/auth/session"
 import {
@@ -204,8 +205,7 @@ export async function loadPostCommentsAction(postId: string): Promise<InlineComm
         id: u.id,
         displayName: name,
         avatarUrl:
-          u.profile?.photoUrl ??
-          `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`,
+          u.profile?.photoUrl || colorAvatar(u.id),
       }
     }
   }

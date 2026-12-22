@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { handleError, ok } from "@/lib/api"
 import { requireUser } from "@/modules/auth/session"
 import { prisma } from "@/lib/prisma"
@@ -13,7 +14,7 @@ export async function GET() {
     })
     const name = user.name || "You"
     const photoUrl =
-      u?.profile?.photoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`
+      u?.profile?.photoUrl || colorAvatar(user.id)
     return ok({ name, photoUrl })
   } catch (e) {
     return handleError(e)

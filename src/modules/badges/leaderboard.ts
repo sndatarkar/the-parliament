@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -56,7 +57,7 @@ export async function getLeaderboard(viewerId?: string, take = 50): Promise<Lead
     userId: u.id,
     username: u.username,
     name: u.displayName || u.legalName || "Alumnus",
-    photoUrl: u.profile?.photoUrl ?? null,
+    photoUrl: u.profile?.photoUrl || colorAvatar(u.id),
     houseName: u.profile?.house?.name ?? null,
     houseColor: u.profile?.house?.colorHex ?? null,
     batchLabel: batchLabel(u.profile?.batch ?? null),

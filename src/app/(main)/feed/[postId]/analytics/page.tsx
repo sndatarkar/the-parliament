@@ -1,3 +1,4 @@
+import { colorAvatar } from "@/lib/avatar"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
@@ -112,8 +113,7 @@ export default async function PostAnalyticsPage({
               const u = profileMap.get(tc.authorId)
               const name = u?.displayName || u?.legalName || "Unknown"
               const avatar =
-                u?.profile?.photoUrl ??
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`
+                u?.profile?.photoUrl || colorAvatar(tc.authorId)
               return (
                 <Link
                   key={tc.authorId}
