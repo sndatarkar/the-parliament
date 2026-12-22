@@ -160,10 +160,12 @@ export function CommunityClient({
   const sel = "rounded-[3px] border border-gray-200 bg-white px-2.5 py-1.5 text-sm text-gray-700 outline-none transition-colors focus:border-brand hover:border-gray-300"
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-4">
+    <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 py-4">
       <RailColumns sidebarViewer={sidebarViewer} nav={SIDEBAR_NAV.community} adRail={adRail}>
-      <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Sized by this column, not the window: the two side rails take ~680px, so a
+          viewport breakpoint can't tell how much room the cards have. */}
+      <div className="@container space-y-3">
+      <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:justify-between">
         <div>
           <h1 className="font-heading text-xl font-bold text-gray-900 sm:text-2xl">Community</h1>
           <p className="text-xs text-gray-500 sm:text-sm">Search and filter the alumni network.</p>
@@ -188,10 +190,10 @@ export function CommunityClient({
       </div>
 
       {/* Sticky search + filter bar */}
-      <div className="sticky top-14 z-10 -mx-4 bg-[#f3f2ef] px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
-        {/* lg+: search + 5 filters in one row. Mobile: search on top, filters in 2-col grid. */}
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
-          <form onSubmit={(e) => { e.preventDefault(); go({ q }) }} className="relative col-span-2 sm:col-span-3 lg:col-span-1">
+      <div className="sticky top-14 z-10 -mx-4 bg-white px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
+        {/* Wide column: search + 5 filters in one row. Narrow: search on top, filters below. */}
+        <div className="grid grid-cols-2 gap-1.5 @md:grid-cols-3 @xl:grid-cols-6">
+          <form onSubmit={(e) => { e.preventDefault(); go({ q }) }} className="relative col-span-2 @md:col-span-3 @xl:col-span-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <input
               value={q}
@@ -246,8 +248,8 @@ export function CommunityClient({
       )}
 
       {filtering ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 8 }, (_, i) => <SkeletonCard key={i} />)}
+        <div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @xl:grid-cols-3">
+          {Array.from({ length: 9 }, (_, i) => <SkeletonCard key={i} />)}
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-[3px] border border-gray-200 bg-white py-16 text-center">
@@ -256,9 +258,9 @@ export function CommunityClient({
           <p className="mt-1 text-xs text-gray-400">Try a different search or clear filters</p>
         </div>
       ) : view === "grid" ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @xl:grid-cols-3">
           {items.map((r, i) => (
-            <motion.div key={r.id} className="h-full" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: (i % 8) * 0.03 }}>
+            <motion.div key={r.id} className="h-full" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: (i % 9) * 0.03 }}>
               <AlumniProfileCard
                 alumni={toCard(r)}
                 profileHref={`/${r.username}`}
@@ -266,15 +268,15 @@ export function CommunityClient({
                 tierColoredVerified
                 hideMembership
                 actions={
-                  <div className="flex w-full items-stretch gap-2">
+                  <div className="flex w-full items-stretch gap-1.5">
                     {meId !== r.id && (
-                      // Follow/Following takes the flexible width (fits "Following"
-                      // in either state); Profile is a compact fixed button beside it.
-                      <div className="flex-1">
+                      // Compact text + padding so "Following" and Profile both fit the
+                      // narrowest 3-across card (~195px) instead of being clipped.
+                      <div className="flex-1 [&>button]:h-full [&>button]:gap-1 [&>button]:px-1.5 [&>button]:py-2 [&>button]:text-xs [&>button]:font-semibold">
                         <FollowButton userId={r.id} initialFollowing={followingSet.has(r.id)} fullWidth />
                       </div>
                     )}
-                    <a href={`/${r.username}`} className="w-[88px] flex-shrink-0 rounded-[3px] border border-gray-200 px-4 py-1.5 text-center text-[13px] font-semibold text-gray-700 transition-colors hover:bg-gray-50">Profile</a>
+                    <a href={`/${r.username}`} className={`${meId === r.id ? "flex-1" : "min-w-[56px] flex-shrink-0"} rounded-[3px] border border-gray-200 px-1.5 py-2 text-center text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50`}>Profile</a>
                   </div>
                 }
               />
