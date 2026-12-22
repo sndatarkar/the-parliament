@@ -1,8 +1,8 @@
 "use client"
 
-import Link from "next/link"
 import { X, UserPlus, MessageSquare, Check, Users } from "lucide-react"
 import { AlumniProfileCard } from "@/components/shared/AlumniProfileCard"
+import { MessageButton } from "@/components/shared/MessageButton"
 import type { AlumniCard as SharedAlumniCard, Membership } from "@/lib/homepage-data"
 import { type NetworkAlumni } from "../network-data"
 
@@ -70,13 +70,13 @@ export function AlumniCard({ alumni, followed, onFollow, onDismiss }: AlumniCard
                 <UserPlus className="h-3.5 w-3.5" /> Follow
               </button>
             )}
-            <Link
-              href={`/messages/conv-${alumni.id}`}
-              aria-label={`Message ${alumni.name}`}
+            {alumni.userId && <MessageButton
+              userId={alumni.userId}
+              label={`Message ${alumni.name}`}
               className="grid w-10 flex-shrink-0 place-items-center rounded-[4px] border border-gray-200 bg-white text-gray-500 transition-colors hover:border-brand hover:text-brand"
             >
               <MessageSquare className="h-4 w-4" />
-            </Link>
+            </MessageButton>}
           </div>
         }
       />

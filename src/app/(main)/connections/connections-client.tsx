@@ -3,11 +3,12 @@
 import { useState, type ReactNode } from "react"
 import { motion } from "framer-motion"
 import {
-  Search, MessageSquare, Users, Menu, X, Filter,
+  Search, MessageSquare, Users, Filter,
   Clock, ArrowLeft,
 } from "lucide-react"
 import { AlumniProfileCard } from "@/components/shared/AlumniProfileCard"
 import { FollowButton } from "@/components/shared/FollowButton"
+import { MessageButton } from "@/components/shared/MessageButton"
 import { InviteFriend } from "./invite-friend"
 import type { AlumniCard, Membership } from "@/lib/homepage-data"
 
@@ -63,7 +64,6 @@ export default function ConnectionsClient({
   adRail = null,
 }: ConnectionsClientProps) {
   const [tab, setTab] = useState<TabType>("following")
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [houseFilter, setHouseFilter] = useState("All Houses")
   const [showFilters, setShowFilters] = useState(false)
@@ -100,20 +100,24 @@ export default function ConnectionsClient({
       </div>
     )
 
+    // Side by side when the card is wide enough, stacked full-width when it isn't.
+    const btn = "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[3px] border border-brand px-2 py-2 text-xs font-semibold transition-colors"
     const actions = (
       <>
-        {mode === "following" ? (
-          <a href={`/messages/conv-${user.id}`}
-            className="flex items-center gap-1.5 rounded-[3px] border border-brand bg-brand px-4 py-1.5 text-sm font-medium text-white hover:bg-white hover:text-brand transition-all duration-300">
+        {mode === "following" && user.userId ? (
+          <MessageButton userId={user.userId} className={`${btn} bg-brand text-white hover:bg-white hover:text-brand`}>
             <MessageSquare className="h-3.5 w-3.5" /> Message
-          </a>
+          </MessageButton>
         ) : (
-          <a href={`/${user.id}`}
-            className="rounded-[3px] border border-brand bg-white px-4 py-1.5 text-sm font-medium text-brand hover:bg-brand hover:text-white transition-all duration-300">
+          <a href={`/${user.id}`} className={`${btn} bg-white text-brand hover:bg-brand hover:text-white`}>
             View Profile
           </a>
         )}
-        {user.userId && <FollowButton userId={user.userId} initialFollowing={iFollow} />}
+        {user.userId && (
+          <div className="flex-1 [&>button]:h-full [&>button]:whitespace-nowrap [&>button]:px-2 [&>button]:py-2 [&>button]:text-xs [&>button]:font-semibold">
+            <FollowButton userId={user.userId} initialFollowing={iFollow} fullWidth />
+          </div>
+        )}
       </>
     )
 
@@ -121,6 +125,7 @@ export default function ConnectionsClient({
       <AlumniProfileCard
         alumni={toCard(user)}
         profileHref={`/${user.id}`}
+        hideMembership
         footer={footer}
         actions={actions}
       />
@@ -134,16 +139,8 @@ export default function ConnectionsClient({
 
   return (
     <div className="min-h-screen bg-[#f3f2ef]">
-      {sidebarOpen && <div role="presentation" className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
-      <div className={`fixed top-0 left-0 z-50 h-full w-72 bg-white shadow-xl transition-transform lg:hidden ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex justify-end p-3 border-b"><button onClick={() => setSidebarOpen(false)}><X className="h-5 w-5 text-gray-400" /></button></div>
-      </div>
-
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[52px] max-w-[1400px] items-center gap-3 px-4 sm:px-6">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-1.5 rounded-[4px] hover:bg-gray-100">
-            <Menu className="h-5 w-5 text-gray-600" />
-          </button>
           <div className="flex items-center gap-2 flex-1">
             <Users className="h-5 w-5 text-brand flex-shrink-0" />
             <span className="text-sm font-semibold text-gray-900">My Network</span>
@@ -154,8 +151,8 @@ export default function ConnectionsClient({
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1400px] gap-8 px-4 py-5 sm:px-6">
-        <div className="min-w-0 flex-1 space-y-4">
+      <div className="mx-auto flex w-full max-w-[1400px] gap-8 px-4 py-5 sm:px-6">
+        <div className="@container min-w-0 flex-1 space-y-4">
         <div className="max-w-md">
           <InviteFriend />
         </div>
@@ -226,14 +223,15 @@ export default function ConnectionsClient({
 
         {/* List */}
         {currentList.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @xl:grid-cols-3">
             {currentList.map((u, i) => (
               <motion.div
                 key={u.id}
-                initial={{ opacity: 0, y: 24 }}
+                className="h-full"
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
+                transition={{ duration: 0.3, delay: (i % 3) * 0.05 }}
               >
                 <PersonCard user={u} mode={tab} />
               </motion.div>
