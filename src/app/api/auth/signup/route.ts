@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { colorAvatar } from "@/lib/avatar";
+import { followAnchorBothWays } from "@/modules/connections/anchor";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createEmailCode } from "@/lib/email-code";
 import { sendEmail } from "@/lib/email";
@@ -163,19 +164,7 @@ export async function POST(req: NextRequest) {
     autoAssignGroups(user.id).catch(() => {});
 
     // Auto-follow every new member with Shubham (the network anchor), both ways.
-    const anchor = await prisma.user.findUnique({
-      where: { email: "sndatarkar@gmail.com" },
-      select: { id: true },
-    });
-    if (anchor && anchor.id !== user.id) {
-      await prisma.follow.createMany({
-        data: [
-          { followerId: anchor.id, followingId: user.id },
-          { followerId: user.id, followingId: anchor.id },
-        ],
-        skipDuplicates: true,
-      });
-    }
+    await followAnchorBothWays(user.id);
 
     // Issue + email a 5-character verification code. A mail failure must not
     // fail signup (the account exists; the code can be resent), so best-effort.

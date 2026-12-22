@@ -7,6 +7,7 @@ import { audit } from "@/lib/audit"
 import { createResetToken, resetUrl } from "@/lib/password-reset"
 import { sendEmail } from "@/lib/email"
 import { colorAvatar } from "@/lib/avatar"
+import { followAnchorBothWays } from "@/modules/connections/anchor"
 import { adminSetTier } from "@/modules/membership/admin"
 import { enqueueReferrerBadge } from "@/modules/badges/enqueue"
 import type { AdminRole } from "@/generated/prisma/enums"
@@ -434,6 +435,7 @@ export async function createInvitedUser(legalName: string, email: string): Promi
     update: {},
     create: { userId: user.id, photoUrl: colorAvatar(user.id) },
   })
+  await followAnchorBothWays(user.id)
 
   const raw = await createResetToken(user.id, 60 * 24 * 7)
   await sendEmail("password_reset", user.email, { legalName: user.legalName, resetUrl: resetUrl(raw), isNew: true }, user.id)
