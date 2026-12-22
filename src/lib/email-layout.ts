@@ -17,7 +17,7 @@
 // ponytail: not full VML-bulletproofed — audience is Gmail/Apple-heavy. Add VML
 // button fallbacks only if Outlook-on-Windows turns out to matter.
 
-export const CONTACT_EMAIL = "alumnijnvnagpur@gmail.com"
+export const CONTACT_EMAIL = "admin@nnawca.org"
 export const LEGAL_NAME = "Nagpur Navodaya Alumni Welfare and Charitable Association"
 const SITE = process.env.AUTH_URL || "https://nnawca.org"
 

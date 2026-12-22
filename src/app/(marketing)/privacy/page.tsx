@@ -84,7 +84,7 @@ export default function PrivacyPage() {
         {
           heading: "Contact",
           body: [
-            "Questions about this policy or your data? Email contact@nnawca.org, or write to NNAWCA, {{registered address}}, Nagpur, Maharashtra, India.",
+            "Questions about this policy or your data? Email admin@nnawca.org, or write to NNAWCA, {{registered address}}, Nagpur, Maharashtra, India.",
           ],
         },
       ]}

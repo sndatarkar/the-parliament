@@ -22,7 +22,7 @@ const DEFAULTS = {
   general: {
     siteName: "NNAWCA",
     orgName: "Nagpur Navodaya Alumni Welfare and Charitable Association (NNAWCA)",
-    supportEmail: "support@nnawca.org",
+    supportEmail: "admin@nnawca.org",
   } satisfies General,
   access: {
     openRegistration: true,
@@ -267,7 +267,7 @@ export function SettingsClient({ initial }: { initial: Record<string, unknown> }
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold uppercase tracking-wide text-gray-500 mb-1">From</label>
-                  <input readOnly value="noreply@nnawca.org" className="w-full rounded-[3px] border border-gray-200 bg-gray-100 px-3 py-2 text-xs font-mono text-gray-600 outline-none" />
+                  <input readOnly value="admin@nnawca.org" className="w-full rounded-[3px] border border-gray-200 bg-gray-100 px-3 py-2 text-xs font-mono text-gray-600 outline-none" />
                 </div>
               </div>
               {/* ponytail: test-email send lives in the email module, not this page */}

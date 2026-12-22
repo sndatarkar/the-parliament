@@ -7,7 +7,7 @@ export interface EnquiryState {
   error?: string
 }
 
-const CONTACT_INBOX = process.env.CONTACT_EMAIL || process.env.SMTP_USER || "contact@nnawca.org"
+const CONTACT_INBOX = process.env.CONTACT_EMAIL || process.env.SMTP_USER || "admin@nnawca.org"
 
 export async function submitEnquiry(
   _prev: EnquiryState,
@@ -44,7 +44,7 @@ export async function submitEnquiry(
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
     })
     await transport.sendMail({
-      from: process.env.SMTP_FROM || "NNAWCA <noreply@nnawca.com>",
+      from: process.env.SMTP_FROM || "NNAWCA <admin@nnawca.org>",
       to: CONTACT_INBOX,
       replyTo: `${name} <${email}>`,
       subject: subject ? `[Enquiry] ${subject}` : `[Enquiry] from ${name}`,

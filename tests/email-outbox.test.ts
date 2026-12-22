@@ -9,8 +9,8 @@ describe("buildMailPayload", () => {
   const base = { toAddress: "a@b.com", subject: "Hi", text: "t", html: "<p>t</p>" }
 
   it("uses the category From address", () => {
-    expect(buildMailPayload({ ...base, category: "transactional" }).from).toContain("noreply@nnawca.com")
-    expect(buildMailPayload({ ...base, category: "engagement" }).from).toContain("community@nnawca.com")
+    expect(buildMailPayload({ ...base, category: "transactional" }).from).toContain("admin@nnawca.org")
+    expect(buildMailPayload({ ...base, category: "engagement" }).from).toContain("admin@nnawca.org")
   })
 
   it("omits List-Unsubscribe on transactional mail (unblockable)", () => {
