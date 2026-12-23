@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { X } from "@phosphor-icons/react"
+import { BusinessImageUploader } from "@/app/(main)/business/[slug]/edit/business-image-uploader"
 import { createAdminEventAction } from "./actions"
 
 function parseDuration(str: string): number | null {
@@ -65,10 +66,25 @@ export default function CreateEventModal({ open, onClose }: Props) {
   const [durationText, setDurationText] = useState("1hr 30m")
   const [location, setLocation] = useState("")
   const [isPaid, setIsPaid] = useState(false)
+  const [priceRupees, setPriceRupees] = useState("")
+  const [bannerKey, setBannerKey] = useState<string | null>(null)
+  const [shareImageKey, setShareImageKey] = useState<string | null>(null)
+  const [bannerAlt, setBannerAlt] = useState("")
+  const [uploads, setUploads] = useState(0)
   const [mode, setMode] = useState<"online" | "offline">("offline")
   const [visibility, setVisibility] = useState<"network" | "public">("public")
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  const trackUpload = (busy: boolean) => setUploads((n) => n + (busy ? 1 : -1))
+
+  // The uploaders remount empty when the modal reopens, so forget their keys too;
+  // otherwise the next event would silently get this one's images.
+  function close() {
+    setBannerKey(null)
+    setShareImageKey(null)
+    onClose()
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -76,6 +92,11 @@ export default function CreateEventModal({ open, onClose }: Props) {
     const durationMinutes = parseDuration(durationText)
     if (!durationMinutes) {
       setError("Enter a duration like '1hr 30m' or '90'")
+      return
+    }
+    const price = isPaid ? Number(priceRupees) : 0
+    if (isPaid && (!Number.isInteger(price) || price < 1)) {
+      setError("Enter the ticket price in whole rupees")
       return
     }
     startTransition(async () => {
@@ -88,10 +109,14 @@ export default function CreateEventModal({ open, onClose }: Props) {
           durationMinutes,
           location: location || null,
           isPaid,
+          priceRupees: price,
           mode,
           visibility,
+          bannerKey,
+          shareImageKey,
+          bannerAlt: bannerAlt || null,
         })
-        onClose()
+        close()
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to create event")
       }
@@ -102,12 +127,12 @@ export default function CreateEventModal({ open, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div role="presentation" className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative w-full max-w-2xl rounded-[4px] border border-gray-200 bg-white shadow-2xl">
+      <div role="presentation" className="absolute inset-0 bg-black/60" onClick={close} />
+      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[4px] border border-gray-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <h2 className="text-base font-bold text-gray-900">Create Event</h2>
           <button
-            onClick={onClose}
+            onClick={close}
             className="text-gray-500 hover:text-gray-700"
             aria-label="Close"
           >
@@ -212,14 +237,48 @@ export default function CreateEventModal({ open, onClose }: Props) {
             />
           </div>
 
+          {isPaid && (
+            <div>
+              <label htmlFor="event-price" className="block text-sm text-gray-600 mb-1.5">Ticket price (₹)</label>
+              <input
+                id="event-price"
+                type="number"
+                min={1}
+                max={100000}
+                required
+                value={priceRupees}
+                onChange={(e) => setPriceRupees(e.target.value)}
+                placeholder="500"
+                className="w-full rounded-[4px] border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <BusinessImageUploader label="Cover image" shape="wide" kind="event_banner" initialUrl={null} onChange={setBannerKey} onBusyChange={trackUpload} />
+            <BusinessImageUploader label="Link preview (1200 × 630)" shape="wide" kind="event_banner" initialUrl={null} onChange={setShareImageKey} onBusyChange={trackUpload} />
+          </div>
+
+          <div>
+            <label htmlFor="event-image-alt" className="block text-sm text-gray-600 mb-1.5">Image description (for screen readers)</label>
+            <input
+              id="event-image-alt"
+              value={bannerAlt}
+              onChange={(e) => setBannerAlt(e.target.value)}
+              maxLength={300}
+              placeholder="What the image shows, including any text on it"
+              className="w-full rounded-[4px] border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
           {error && <p className="text-xs text-rose-600">{error}</p>}
 
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || uploads > 0}
             className="w-full rounded-[4px] bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-500 disabled:opacity-60 transition-colors"
           >
-            {pending ? "Creating…" : "Create Event Now"}
+            {pending ? "Creating…" : uploads > 0 ? "Uploading image…" : "Create Event Now"}
           </button>
         </form>
       </div>

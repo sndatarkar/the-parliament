@@ -51,11 +51,13 @@ function EventCard({ event, onToggle }: { event: EventItem; onToggle: (id: strin
       className="bg-white border border-gray-200 rounded-[5px] overflow-hidden flex flex-col hover:shadow-card hover:border-brand/30 transition-shadow"
     >
       {/* Cover — hidden while collapsed, slides open on hover/expand */}
-      <ExpandableContent preset="fade" keepMounted>
-        <a href={`/events/${event.slug}`} className="relative block h-36">
-          <Image src={event.cover} alt={event.title} fill sizes="(max-width: 768px) 100vw, 400px" className="w-full h-36 object-cover" />
-        </a>
-      </ExpandableContent>
+      {event.cover && (
+        <ExpandableContent preset="fade" keepMounted>
+          <a href={`/events/${event.slug}`} className="relative block h-56 bg-gray-100">
+            <Image src={event.cover} alt={event.coverAlt || event.title} fill sizes="(max-width: 768px) 100vw, 400px" className="object-contain" />
+          </a>
+        </ExpandableContent>
+      )}
 
       {/* Body — always visible */}
       <div className="relative px-4 py-3 flex flex-col flex-1">

@@ -166,6 +166,17 @@ export async function resolveBusinessImage(ownerId: string, key: string): Promis
   return publicUrlFor(key)
 }
 
+/** Same trust model as resolveBusinessImage, for an event cover or share image. */
+export async function resolveEventImage(ownerId: string, key: string): Promise<string> {
+  if (!key.startsWith(`${PREFIX.event_banner}/${ownerId}/`)) throw new Error("Invalid image reference")
+  const size = await objectSize(key)
+  if (size !== null && size > MAX_BYTES.event_banner) {
+    await deleteObject(key).catch(() => {})
+    throw new Error("Uploaded image exceeds the size limit")
+  }
+  return publicUrlFor(key)
+}
+
 /** HEAD an object; returns its byte size, or null if it can't be read. */
 export async function objectSize(key: string): Promise<number | null> {
   try {

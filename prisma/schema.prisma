@@ -1243,6 +1243,8 @@ model Event {
   title           String    @db.VarChar(200)
   description     String?
   bannerUrl       String?   @map("banner_url")
+  bannerAlt       String?   @map("banner_alt") @db.VarChar(300)
+  shareImageUrl   String?   @map("share_image_url") // 1200x630 link preview; null = generated card
   startsAt        DateTime  @map("starts_at") @db.Timestamptz
   endsAt          DateTime? @map("ends_at") @db.Timestamptz
   mode            String    @db.VarChar(20)

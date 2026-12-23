@@ -1,12 +1,15 @@
 "use server"
 
 import { revalidatePath, updateTag } from "next/cache"
-import { z } from "zod"
 import { requirePermission } from "@/lib/gate"
 import { getDefaultSchoolId } from "@/lib/school"
 import { prisma } from "@/lib/prisma"
 import { sendEmail } from "@/lib/email"
+import { resolveEventImage } from "@/lib/r2"
 import { notifyCommittee } from "@/modules/committees/service"
+import { formatEventDateTime, istToDate } from "@/modules/events/display"
+import { rupeesToPaise } from "@/app/(main)/events/create-schema"
+import { adminCreateEventSchema, type CreateEventInput } from "./create-schema"
 
 /** Email every "going" attendee that an event was cancelled. Best-effort, sequential. */
 async function notifyRsvpsOfCancellation(eventId: string, title: string): Promise<void> {
@@ -26,33 +29,20 @@ async function notifyRsvpsOfCancellation(eventId: string, title: string): Promis
   }
 }
 
-const schema = z.object({
-  title: z.string().min(2).max(200),
-  description: z.string().max(4000).optional().nullable(),
-  // ISO date string YYYY-MM-DD from <input type="date">.
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  // HH:MM 24h from <input type="time">.
-  time: z.string().regex(/^\d{2}:\d{2}$/),
-  durationMinutes: z.number().int().min(15).max(60 * 24 * 7),
-  location: z.string().max(240).optional().nullable(),
-  isPaid: z.boolean(),
-  mode: z.enum(["online", "offline"]),
-  visibility: z.enum(["network", "public"]),
-})
-
-export type CreateEventInput = z.infer<typeof schema>
-
 export async function createAdminEventAction(input: CreateEventInput) {
   const admin = await requirePermission("events:manage")
-  const parsed = schema.parse(input)
+  const parsed = adminCreateEventSchema.parse(input)
 
   const schoolId = await getDefaultSchoolId()
   if (!schoolId) throw new Error("No default school configured")
 
-  // Interpret date+time as server-local IST — matches how admins enter values.
-  const startsAt = new Date(`${parsed.date}T${parsed.time}:00`)
+  const startsAt = istToDate(parsed.date, parsed.time)
   if (Number.isNaN(startsAt.getTime())) throw new Error("Invalid date/time")
   const endsAt = new Date(startsAt.getTime() + parsed.durationMinutes * 60_000)
+
+  const [bannerUrl, shareImageUrl] = await Promise.all(
+    [parsed.bannerKey, parsed.shareImageKey].map((key) => (key ? resolveEventImage(admin.id, key) : null)),
+  )
 
   const event = await prisma.event.create({
     data: {
@@ -60,6 +50,10 @@ export async function createAdminEventAction(input: CreateEventInput) {
       hostId: admin.id,
       title: parsed.title,
       description: parsed.description ?? null,
+      bannerUrl,
+      bannerAlt: parsed.bannerAlt || null,
+      shareImageUrl,
+      priceInPaise: rupeesToPaise(parsed.priceRupees),
       startsAt,
       endsAt,
       mode: parsed.mode === "online" ? "online" : "in-person",
@@ -79,7 +73,7 @@ export async function createAdminEventAction(input: CreateEventInput) {
   const base = process.env.AUTH_URL || "https://nnawca.org"
   await notifyCommittee("sports_culture", {
     title: `New event: ${parsed.title}`,
-    detail: `A new event "${parsed.title}" was scheduled for ${startsAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}. Review it and schedule the invite waves.`,
+    detail: `A new event "${parsed.title}" was scheduled for ${formatEventDateTime(startsAt)}. Review it and schedule the invite waves.`,
     actionUrl: `${base}/admin/events`,
     actionLabel: "Open events",
   }).catch((e) => console.error("committee notify (event) failed", e))

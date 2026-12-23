@@ -8,7 +8,7 @@ const ALLOWED = ["image/jpeg", "image/png", "image/webp"]
 const MAX_BYTES = 4 * 1024 * 1024
 
 /**
- * Upload a single business image (logo or banner) via the shared presign flow.
+ * Upload a single image (business logo/banner, event cover) via the shared presign flow.
  * Calls onChange with the R2 key on success, or null when removed. The parent
  * decides how key/null maps to keep/set/remove.
  */
@@ -17,11 +17,16 @@ export function BusinessImageUploader({
   shape,
   initialUrl,
   onChange,
+  kind = "business",
+  onBusyChange,
 }: {
   label: string
   shape: "square" | "wide"
   initialUrl: string | null
   onChange: (key: string | null) => void
+  kind?: "business" | "event_banner"
+  /** Lets a form hold its submit until the upload has finished. */
+  onBusyChange?: (busy: boolean) => void
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<string | null>(initialUrl)
@@ -33,11 +38,12 @@ export function BusinessImageUploader({
     if (!ALLOWED.includes(file.type)) { setErr("Use a JPG, PNG, or WebP image."); return }
     if (file.size > MAX_BYTES) { setErr("Image must be under 4 MB."); return }
     setBusy(true)
+    onBusyChange?.(true)
     try {
       const signRes = await fetch("/api/uploads/sign", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind: "business", contentType: file.type }),
+        body: JSON.stringify({ kind, contentType: file.type }),
       })
       if (!signRes.ok) throw new Error("Could not start upload")
       const { key, uploadUrl } = await signRes.json()
@@ -49,6 +55,7 @@ export function BusinessImageUploader({
       setErr(e instanceof Error ? e.message : "Upload failed")
     } finally {
       setBusy(false)
+      onBusyChange?.(false)
     }
   }
 
@@ -66,7 +73,7 @@ export function BusinessImageUploader({
       <div className="mt-1 flex items-center gap-3">
         <div className={`relative ${box} overflow-hidden rounded-[4px] border border-gray-200 bg-gray-50`}>
           {preview ? (
-            <Image src={preview} alt="" fill sizes="200px" className="object-cover" />
+            <Image src={preview} alt="" fill sizes="200px" className={kind === "event_banner" ? "object-contain" : "object-cover"} />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-gray-300"><Building2 className="h-7 w-7" /></div>
           )}

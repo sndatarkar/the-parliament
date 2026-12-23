@@ -44,6 +44,7 @@ export interface NetworkEvent {
   date: string
   location: string
   cover: string
+  coverAlt?: string
   interested: number
   isFree: boolean
   price?: number

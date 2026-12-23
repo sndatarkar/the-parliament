@@ -9,8 +9,8 @@ export function EventCard({ event }: { event: NetworkEvent }) {
       href={`/events/${event.slug}`}
       className="flex h-full flex-col overflow-hidden rounded-[5px] border border-gray-200 bg-white transition-shadow hover:shadow-card"
     >
-      <div className="relative">
-        <Image src={event.cover} alt={event.title} fill sizes="(max-width: 768px) 100vw, 400px" className="h-28 w-full object-cover" />
+      <div className="relative h-40 bg-gray-100">
+        <Image src={event.cover} alt={event.coverAlt || event.title} fill sizes="(max-width: 768px) 100vw, 400px" className="object-contain" />
         <span className={`absolute right-2 top-2 rounded-[3px] px-2 py-0.5 text-[11px] font-bold text-white ${event.isFree ? "bg-green-500" : "bg-brand"}`}>
           {event.isFree ? "Free" : `₹${event.price}`}
         </span>
