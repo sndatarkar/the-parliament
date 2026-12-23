@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
@@ -8,6 +9,7 @@ import { optionalUser } from "@/modules/auth/session"
 import {
   getEventById, listEventAttendees, getFeedbackSummary, getMyFeedback, canLeaveFeedback,
 } from "@/modules/events/service"
+import { eventMetadata, formatEventWhen } from "@/modules/events/display"
 import EventRegister from "./event-register"
 import AttendancePanel from "./attendance-panel"
 import FeedbackSection from "./feedback-section"
@@ -16,17 +18,10 @@ import { HouseAdLine } from "@/components/shared/HouseAd"
 
 export const dynamic = "force-dynamic"
 
-function formatWhen(start: Date, end: Date | null): string {
-  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }
-  const startStr = start.toLocaleDateString("en-IN", opts)
-  const timeStr = start.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
-  if (!end) return `${startStr} · ${timeStr}`
-  const endStr = end.toLocaleDateString("en-IN", opts)
-  if (startStr === endStr) {
-    const endT = end.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
-    return `${startStr} · ${timeStr} – ${endT}`
-  }
-  return `${startStr} – ${endStr}`
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const result = await getEventById(slug, null).catch(() => null)
+  return result ? eventMetadata(result.event) : { title: "Event not found" }
 }
 
 export default async function EventDetailPage({
@@ -68,15 +63,16 @@ export default async function EventDetailPage({
       </Link>
 
       {event.bannerUrl && (
-        <div className="relative w-full h-48 sm:h-64 overflow-hidden rounded-[5px] border border-gray-200">
-          <Image
-            src={event.bannerUrl}
-            alt={event.title}
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
+        // Whole image, any shape: posters carry text that must not be cropped.
+        <Image
+          src={event.bannerUrl}
+          alt={event.bannerAlt || event.title}
+          width={1080}
+          height={1350}
+          sizes="(max-width: 896px) 100vw, 896px"
+          priority
+          className="mx-auto h-auto max-h-[60vh] w-auto max-w-full rounded-[5px] border border-gray-200"
+        />
       )}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
@@ -113,7 +109,7 @@ export default async function EventDetailPage({
               </div>
               <div>
                 <p className="text-sm font-semibold text-gray-900">
-                  {formatWhen(event.startsAt, event.endsAt)}
+                  {formatEventWhen(event.startsAt, event.endsAt)}
                 </p>
               </div>
             </div>

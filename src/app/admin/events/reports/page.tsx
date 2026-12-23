@@ -54,7 +54,7 @@ export default async function AdminEventReportsPage() {
                     {r.isPast && <span className="ml-2 rounded-[3px] bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600">past</span>}
                   </Td>
                   <Td className="whitespace-nowrap text-xs text-gray-600">
-                    {new Date(r.startsAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                    {new Date(r.startsAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
                   </Td>
                   <Td className="whitespace-nowrap text-xs text-gray-700">{r.priceInPaise > 0 ? rupees(r.priceInPaise) : "Free"}</Td>
                   <Td className="text-xs tabular-nums text-gray-600">{r.interested}</Td>

@@ -142,7 +142,7 @@ export function Homepage({
                   className="group flex h-full flex-col overflow-hidden rounded-[5px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:shadow-[0_14px_36px_-16px_rgba(26,26,26,0.2)]"
                 >
                   <div
-                    className="h-36 bg-cover bg-center"
+                    className="h-56 bg-gray-100 bg-contain bg-center bg-no-repeat"
                     style={{
                       backgroundImage: e.cover
                         ? `url(${e.cover})`

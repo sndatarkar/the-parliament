@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma"
 import type { EventRsvpStatus } from "@/generated/prisma/enums"
 import { sendEmail } from "@/lib/email"
 import { sendNotification } from "@/modules/notifications/service"
+import { formatEventDate, formatEventDateTime, formatEventTime } from "@/modules/events/display"
 
 /** In-app ping to an event's host when someone RSVPs "going" (audit P1-3). */
 async function notifyHostOfRsvp(userId: string, eventId: string): Promise<void> {
@@ -34,6 +35,7 @@ export interface EventItem {
   time: string
   mode: "in-person" | "virtual" | "hybrid"
   cover: string
+  coverAlt?: string
   isFree: boolean
   price?: number
   interested: boolean
@@ -46,14 +48,6 @@ function mapMode(mode: string): EventItem["mode"] {
   if (mode === "online") return "virtual"
   if (mode === "hybrid") return "hybrid"
   return "in-person"
-}
-
-function formatDate(d: Date): string {
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-}
-
-function formatTime(d: Date): string {
-  return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
 }
 
 /**
@@ -71,10 +65,11 @@ export async function listEventsShared(schoolId: string): Promise<EventItem[]> {
     id: e.id,
     slug: e.id,
     title: e.title,
-    date: formatDate(e.startsAt),
-    time: formatTime(e.startsAt),
+    date: formatEventDate(e.startsAt),
+    time: formatEventTime(e.startsAt),
     mode: mapMode(e.mode),
     cover: e.bannerUrl ?? "",
+    coverAlt: e.bannerAlt || e.title,
     isFree: e.priceInPaise <= 0,
     price: e.priceInPaise > 0 ? e.priceInPaise / 100 : undefined,
     interested: false,
@@ -152,7 +147,7 @@ async function sendRsvpConfirmation(userId: string, eventId: string): Promise<vo
     {
       firstName: user.legalName?.split(" ")[0] || "there",
       eventTitle: event.title,
-      eventWhen: event.startsAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
+      eventWhen: formatEventDateTime(event.startsAt),
       eventUrl: `${base}/events/${eventId}`,
     },
     userId,
@@ -192,7 +187,7 @@ export async function sendEventReminders(now: Date = new Date()): Promise<{ even
       where: { eventId: e.id, status: "going" },
       select: { userId: true, user: { select: { email: true, legalName: true } } },
     })
-    const when = e.startsAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    const when = formatEventDateTime(e.startsAt)
     for (const r of rsvps) {
       if (!r.user.email) continue
       await sendEmail(
@@ -331,7 +326,7 @@ export async function getAdminEventRows(): Promise<AdminEventRow[]> {
     title: e.title,
     category: e.mode === "online" ? "Online" : "In-person",
     mode: mapMode(e.mode),
-    date: formatDate(e.startsAt),
+    date: formatEventDate(e.startsAt),
     organizer: e.host.displayName || e.host.legalName || e.host.username || "—",
     going: goingMap.get(e.id) ?? 0,
     revenuePaise: revMap.get(e.id) ?? 0,

@@ -9,6 +9,7 @@ import {
   cancelRsvp, getEventById, rsvpEvent, type EventItem,
   isEventHost, setCheckIn, canLeaveFeedback, submitFeedback, isValidRating,
 } from "@/modules/events/service"
+import { formatEventDate, formatEventTime, istToDate } from "@/modules/events/display"
 import { createEventSchema, rupeesToPaise, type CreateEventInput } from "./create-schema"
 
 /**
@@ -28,7 +29,7 @@ export async function createEventAction(
   const schoolId = await getDefaultSchoolId()
   if (!schoolId) return { ok: false, error: "No school configured." }
 
-  const startsAt = new Date(`${date}T${time}:00`)
+  const startsAt = istToDate(date, time)
   if (Number.isNaN(startsAt.getTime())) return { ok: false, error: "Invalid date/time." }
   // Default 2h duration — Event.endsAt is optional but the detail view expects one.
   const endsAt = new Date(startsAt.getTime() + 2 * 60 * 60_000)
@@ -61,8 +62,8 @@ export async function createEventAction(
       id: event.id,
       slug: event.id,
       title,
-      date: event.startsAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      time: event.startsAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+      date: formatEventDate(event.startsAt),
+      time: formatEventTime(event.startsAt),
       mode,
       cover: "",
       isFree: true,

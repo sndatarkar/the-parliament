@@ -197,7 +197,7 @@ function Results({ results, scope, meId, followingIds }: { results: SearchResult
             {results.events.map((e) => (
               <Link key={e.id} href={e.href} className="rounded-[5px] border border-gray-200 bg-white p-4 transition-shadow hover:shadow-sm">
                 <p className="text-sm font-semibold text-gray-900">{e.title}</p>
-                <p className="mt-1 text-xs text-gray-500">{e.startsAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p>
+                <p className="mt-1 text-xs text-gray-500">{e.startsAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</p>
               </Link>
             ))}
           </div>

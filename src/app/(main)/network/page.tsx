@@ -6,6 +6,7 @@ import { NetworkClient } from "./network-client"
 import { AdRail } from "@/components/shared/AdRail"
 import { mutualCountsFor } from "@/modules/connections/service"
 import { blockedIdsFor } from "@/modules/connections/blocks"
+import { formatEventDate } from "@/modules/events/display"
 import { relativeTime } from "../feed/map-row"
 import {
   chapters,
@@ -74,7 +75,7 @@ export default async function NetworkPage() {
       where: { status: "published", startsAt: { gte: new Date() }, ...(schoolId ? { schoolId } : {}) },
       orderBy: { startsAt: "asc" },
       take: 4,
-      select: { id: true, title: true, startsAt: true, venue: true, mode: true, bannerUrl: true, priceInPaise: true, _count: { select: { rsvps: true } } },
+      select: { id: true, title: true, startsAt: true, venue: true, mode: true, bannerUrl: true, bannerAlt: true, priceInPaise: true, _count: { select: { rsvps: true } } },
     }),
     prisma.user.findMany({
       where: { status: "active", deletedAt: null, memberType: { notIn: ["bot", "system"] }, id: { not: meId }, ...(schoolId ? { schoolId } : {}) },
@@ -94,9 +95,10 @@ export default async function NetworkPage() {
     id: e.id,
     slug: e.id, // event routes resolve by id (see modules/events/service)
     title: e.title,
-    date: e.startsAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+    date: formatEventDate(e.startsAt),
     location: e.mode === "online" ? "Online" : (e.venue || "To be announced"),
     cover: e.bannerUrl || EVENT_COVER_FALLBACK,
+    coverAlt: e.bannerAlt || e.title,
     interested: e._count.rsvps,
     isFree: e.priceInPaise <= 0,
     price: e.priceInPaise > 0 ? e.priceInPaise / 100 : undefined,

@@ -109,7 +109,7 @@ export default function EventRegister({
 
   if (!loggedIn) {
     return (
-      <a href="/auth/signin" className="flex items-center justify-center gap-1.5 w-full rounded-[4px] bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+      <a href={`/auth/signin?callbackUrl=/events/${eventId}`} className="flex items-center justify-center gap-1.5 w-full rounded-[4px] bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
         Sign in to register
       </a>
     )
