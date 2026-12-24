@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
-  eventMetadata, eventSummary, formatEventDate, formatEventDateTime, formatEventTime, formatEventWhen, istToDate,
+  eventMetadata, eventSummary, eventWhere, formatEventDate, formatEventDateTime, formatEventInviteWhen,
+  formatEventTime, formatEventWhen, istToDate,
 } from "@/modules/events/display"
 
 // These must hold on a UTC server (Vercel) and on a developer's IST laptop, so
@@ -38,6 +39,18 @@ describe("event date and time labels", () => {
   it("shows a date range when the event ends on another India day", () => {
     const label = formatEventWhen(istToDate("2026-12-27", "10:00"), istToDate("2026-12-28", "01:00"))
     expect(label).toBe("27 Dec 2026 – 28 Dec 2026")
+  })
+})
+
+describe("invite details", () => {
+  it("leads with the India weekday, even when UTC is still on the day before", () => {
+    const label = formatEventInviteWhen(istToDate("2026-12-27", "00:15"), istToDate("2026-12-27", "16:00"))
+    expect(label).toMatch(/^Sunday, 27 Dec 2026 · 12:15\sam – 4:00\spm$/)
+  })
+  it("names the place, or says online or to be announced", () => {
+    expect(eventWhere({ mode: "in-person", venue: "JNV Nagpur" })).toBe("JNV Nagpur")
+    expect(eventWhere({ mode: "online", venue: null })).toBe("Online")
+    expect(eventWhere({ mode: "in-person", venue: null })).toBe("To be announced")
   })
 })
 

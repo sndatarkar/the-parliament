@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { sendNotification } from "@/modules/notifications/service"
 import { enqueueOutbox } from "@/modules/outbox/enqueue"
+import { eventWhere, formatEventInviteWhen } from "@/modules/events/display"
 
 /** Recipients notified per drain tick before the fan-out re-queues a continuation
  *  (audit IP-5). Bounds one invocation so a large audience never hits the 60s
@@ -105,7 +106,7 @@ export async function sendEventInviteChunk(input: {
 }): Promise<void> {
   const event = await prisma.event.findUnique({
     where: { id: input.eventId },
-    select: { title: true, status: true },
+    select: { title: true, status: true, startsAt: true, endsAt: true, mode: true, venue: true },
   })
   // Skip if the event was cancelled/unpublished after scheduling.
   if (!event || event.status !== "published") return
@@ -115,6 +116,8 @@ export async function sendEventInviteChunk(input: {
   const pageSize = input.pageSize ?? INVITE_PAGE
   const base = process.env.AUTH_URL || "https://nnawca.org"
   const eventUrl = `${base}/events/${input.eventId}`
+  const when = formatEventInviteWhen(event.startsAt, event.endsAt)
+  const where = eventWhere(event)
   const recipients = await prisma.user.findMany({
     where: {
       status: "active",
@@ -134,9 +137,10 @@ export async function sendEventInviteChunk(input: {
       userId: r.id,
       kind: "new_event_in_batch",
       title: `New alumni event: ${event.title}`,
+      body: `${when} · ${where}`,
       entityType: "event",
       entityId: input.eventId,
-      email: { eventTitle: event.title, eventUrl },
+      email: { eventTitle: event.title, eventWhen: when, eventWhere: where, eventUrl },
     }).catch((e) => console.error(`event invite send failed for ${r.id}`, e))
   }
 

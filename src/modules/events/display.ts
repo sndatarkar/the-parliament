@@ -35,6 +35,16 @@ export function formatEventWhen(start: Date, end: Date | null): string {
   return `${day(start)} – ${day(end)}`
 }
 
+/** Invite wording: the weekday first, since people plan by it. */
+export function formatEventInviteWhen(start: Date, end: Date | null): string {
+  const weekday = start.toLocaleDateString("en-IN", { weekday: "long", timeZone: IST })
+  return `${weekday}, ${formatEventWhen(start, end)}`
+}
+
+export function eventWhere(e: { mode: string; venue: string | null }): string {
+  return e.mode === "online" ? "Online" : e.venue || "To be announced"
+}
+
 export interface ShareableEvent {
   id: string
   title: string
