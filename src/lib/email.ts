@@ -26,7 +26,7 @@ export type EmailTemplates = {
   reaction_on_post: { fromName: string; postUrl: string }
   mention: { fromName: string; postUrl: string }
   contact_reveal_request: { fromName: string; profileUrl: string }
-  new_event_in_batch: { eventTitle: string; eventUrl: string }
+  new_event_in_batch: { eventTitle: string; eventWhen: string; eventWhere: string; eventUrl: string }
   reaction_milestone: { postUrl: string; count: string }
   rsvp_confirmed: { firstName: string; eventTitle: string; eventWhen: string; eventUrl: string }
   membership_renewed: { firstName: string; planName: string; validUntil: string; manageUrl: string }
@@ -49,6 +49,9 @@ export type EmailTemplates = {
 // aren't tokenised one-click unsubscribes (that's the modules/email queue's job)
 // — just an honest path to turn the category off.
 const MANAGE_URL = `${process.env.AUTH_URL || "https://nnawca.org"}/settings/email`
+
+// For values members type themselves, such as an event venue.
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 const templates: { [K in keyof EmailTemplates]: EmailTemplate<EmailTemplates[K]> } = {
   email_verification: {
@@ -333,14 +336,16 @@ const templates: { [K in keyof EmailTemplates]: EmailTemplate<EmailTemplates[K]>
   },
   new_event_in_batch: {
     subject: (d) => `New alumni event: ${d.eventTitle}`,
-    text: (d) => `${d.eventTitle}\n\nView: ${d.eventUrl}`,
+    text: (d) => `${d.eventTitle}\n\nWhen: ${d.eventWhen}\nWhere: ${d.eventWhere}\n\nView: ${d.eventUrl}`,
     html: (d) =>
       emailShell({
         accent: "navy",
         pill: "Event",
         eyebrow: "Events · New",
         heading: `<em>${d.eventTitle}</em>`,
-        body: p("A new event was just scheduled for the NNAWCA alumni network. Have a look and RSVP if you can make it.") + button("View the event", d.eventUrl, "navy"),
+        body: p("A new event was just scheduled for the NNAWCA alumni network. Have a look and RSVP if you can make it.") +
+          details([["When", d.eventWhen], ["Where", escapeHtml(d.eventWhere)]], "navy") +
+          button("View the event", d.eventUrl, "navy"),
         reason: "You're getting this because you allow event emails.",
         manageUrl: MANAGE_URL,
         unsubscribeUrl: MANAGE_URL,

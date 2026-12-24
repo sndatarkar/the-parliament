@@ -22,7 +22,7 @@ const SAMPLE: { [K in keyof EmailTemplates]: EmailTemplates[K] } = {
   reaction_on_post: { fromName: "Neha Gupta", postUrl: "https://x/p/1" },
   mention: { fromName: "Neha Gupta", postUrl: "https://x/p/1" },
   contact_reveal_request: { fromName: "Neha Gupta", profileUrl: "https://x/u/neha" },
-  new_event_in_batch: { eventTitle: "Reunion 2026", eventUrl: "https://x/e/1" },
+  new_event_in_batch: { eventTitle: "Reunion 2026", eventWhen: "Saturday, 22 Aug 2026 · 5:00 pm", eventWhere: "JNV Nagpur", eventUrl: "https://x/e/1" },
   reaction_milestone: { postUrl: "https://x/p/1", count: "50" },
   rsvp_confirmed: { firstName: "Shubham", eventTitle: "Reunion 2026", eventWhen: "22 Aug 2026, 5:00 pm", eventUrl: "https://x/e/1" },
   membership_renewed: { firstName: "Shubham", planName: "Alumni Premium", validUntil: "31 Jul 2027", manageUrl: "https://x/feed" },
