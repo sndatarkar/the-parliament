@@ -16,7 +16,6 @@ import {
   Check,
   type LucideIcon,
 } from "lucide-react"
-import Link from "next/link"
 import {
   Section,
   SectionHeading,
@@ -27,8 +26,6 @@ import {
   ACCENT_HEX,
   ACCENT_TEXT,
 } from "@/components/marketing/primitives"
-import { AlumniProfileCard } from "@/components/shared/AlumniProfileCard"
-import { defaultHomepageContent } from "@/lib/homepage-data"
 import { SponsorSection, SupportBox } from "./sponsor-section"
 import { getWallContributions, getPaidTotalPaiseSafe } from "@/modules/contributions/service"
 
@@ -112,11 +109,6 @@ const COMPANIES: { name: string; note?: string; url?: string; logo?: string }[] 
   // { name: "Acme Corp", note: "Platinum sponsor", url: "https://acme.example", logo: "https://…/logo.png" },
 ]
 
-// Alumni backers shown as profile cards. ponytail: placeholder curated list
-// reusing homepage sample alumni — swap in real backers and point profileHref at
-// their real /username. "View profile" is the only action (community-page style).
-const PEOPLE = defaultHomepageContent.featuredAlumni.slice(0, 4)
-
 /* ──────────────────────────────────────────────────────────────────────────── */
 
 const TOTAL = COSTS.reduce((s, c) => s + c.amount, 0)
@@ -135,7 +127,7 @@ export default async function DevelopmentPage() {
     ...COMPANIES,
     ...wall.companies.map((c) => ({ name: c.name, url: c.websiteUrl ?? undefined, logo: c.logoUrl ?? undefined, note: undefined as string | undefined })),
   ]
-  const BACKERS = companiesAll.length + PEOPLE.length + wall.people.length
+  const BACKERS = companiesAll.length + wall.people.length
 
   return (
     <>
@@ -163,7 +155,9 @@ export default async function DevelopmentPage() {
               { n: <CountUp to={TOTAL} prefix="₹" />, l: "Runs on / year" },
               { n: <CountUp to={raised} prefix="₹" />, l: "Raised so far" },
               { n: <CountUp to={PCT} suffix="%" />, l: "Of costs covered" },
-              { n: <CountUp to={BACKERS} />, l: "Backers" },
+              BACKERS > 0
+                ? { n: <CountUp to={BACKERS} />, l: "Backers" }
+                : { n: <CountUp to={GAP} prefix="₹" />, l: "Still needed" },
             ].map((s, i) => (
               <div key={i} className="bg-white px-4 py-6">
                 <p className={`font-heading text-2xl font-semibold sm:text-3xl ${ACCENT_TEXT[i % 4]}`}>
@@ -339,42 +333,19 @@ export default async function DevelopmentPage() {
         </Section>
       )}
 
-      {/* ── People (alumni backers) ── */}
-      <Section width="6xl" className={companiesAll.length > 0 ? "pt-0" : undefined}>
-        <SectionHeading
-          center
-          accent={3}
-          eyebrow="Who keeps the lights on"
-          title="The people behind the bill."
-          sub="Every name here paid for a slice of the servers above so the rest of us could use them for free. Thank you."
-        />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {PEOPLE.map((a, i) => (
-            <Reveal key={a.id} delay={(i % 4) * 0.07}>
-              <AlumniProfileCard
-                alumni={a}
-                profileHref="/community"
-                hideMembership
-                actions={
-                  <Link
-                    href="/community"
-                    className="w-full rounded-[4px] border border-gray-200 px-4 py-2 text-[13px] font-semibold text-gray-700 transition-colors duration-300 hover:bg-gray-50"
-                  >
-                    View profile
-                  </Link>
-                }
-              />
-            </Reveal>
-          ))}
-        </div>
-
-        {/* Community supporters — approved individual contributors from the DB */}
-        {wall.people.length > 0 && (
+      {/* ── People (alumni backers) — only once there are approved, real ones ── */}
+      {wall.people.length > 0 && (
+        <Section width="6xl" className={companiesAll.length > 0 ? "pt-0" : undefined}>
+          <SectionHeading
+            center
+            accent={3}
+            eyebrow="Who keeps the lights on"
+            title="The people behind the bill."
+            sub="Every name here paid for a slice of the servers above so the rest of us could use them for free. Thank you."
+          />
+          {/* Approved individual contributors from the DB */}
           <div className="mx-auto mt-12 max-w-4xl">
-            <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-[#9a9a9a]">
-              Community supporters
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <div className="flex flex-wrap justify-center gap-2.5">
               {wall.people.map((p) => {
                 const chip = (
                   <>
@@ -393,8 +364,8 @@ export default async function DevelopmentPage() {
               })}
             </div>
           </div>
-        )}
-      </Section>
+        </Section>
+      )}
 
       {/* ── Become a sponsor (tiers + pay modal) ── */}
       <Section width="7xl" className="bg-[#f4f1ea]">
