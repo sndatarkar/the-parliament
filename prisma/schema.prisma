@@ -282,7 +282,6 @@ model Interest {
 
   users UserInterest[]
 
-  @@index([slug])
   @@map("interests")
 }
 
@@ -481,7 +480,6 @@ model Endorsement {
   expiresAt      DateTime  @map("expires_at") @db.Timestamptz
 
   @@unique([verificationId, endorserId])
-  @@index([verificationId])
   @@index([endorserId, status])
   @@map("endorsements")
 }
@@ -621,7 +619,6 @@ model Post {
   poll     Poll?
   flagChallenge FlagChallenge?
 
-  @@index([authorId])
   @@index([createdAt])
   @@index([categoryId])
   @@index([schoolId, rankingScore])
@@ -647,6 +644,7 @@ model PostMention {
   batch Batch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
 
   @@index([postId])
+  @@index([userId])
   @@map("post_mentions")
 }
 
@@ -698,11 +696,11 @@ model Comment {
   parent   Comment?  @relation("comment_parent", fields: [parentId], references: [id])
   children Comment[] @relation("comment_parent")
 
-  @@index([postId])
   // Threaded reads walk (post → top-level → replies) ordered by time; the
   // moderation / "all comments by user" path filters on authorId (audit §7).
   @@index([postId, parentId, createdAt])
   @@index([authorId])
+  @@index([parentId])
   @@map("comments")
 }
 
@@ -834,6 +832,7 @@ model SavedPost {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([userId, postId])
+  @@index([postId])
   @@map("saved_posts")
 }
 
@@ -846,7 +845,6 @@ model HiddenPost {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([userId, postId])
-  @@index([userId])
   @@map("hidden_posts")
 }
 
@@ -864,6 +862,7 @@ model PostImpression {
 
   @@id([userId, postId])
   @@index([userId, seenAt])
+  @@index([postId])
   @@map("post_impressions")
 }
 
@@ -949,7 +948,6 @@ model FlagChallenge {
   submissions FlagSubmission[]
 
   @@unique([schoolId, scheduledFor]) // one flag per school per day
-  @@index([postId])
   @@map("flag_challenges")
 }
 
@@ -1049,6 +1047,7 @@ model Message {
   @@unique([conversationId, clientMsgId]) // dedupe double-sends (audit P1-16)
   @@index([senderId, createdAt])
   @@index([conversationId, createdAt])
+  @@index([replyToId])
   @@map("messages")
 }
 
@@ -1064,7 +1063,6 @@ model MessageReaction {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([messageId, userId])
-  @@index([messageId])
   @@map("message_reactions")
 }
 
@@ -1303,6 +1301,7 @@ model EventRsvp {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([eventId, userId])
+  @@index([userId])
   @@map("event_rsvps")
 }
 
@@ -1316,6 +1315,7 @@ model EventAttendance {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([eventId, userId])
+  @@index([userId])
   @@map("event_attendance")
 }
 
@@ -1420,6 +1420,7 @@ model Business {
 
   @@index([categoryId])
   @@index([schoolId, status, featured])
+  @@index([ownerId])
   @@map("businesses")
 }
 
@@ -1644,7 +1645,6 @@ model CommitteeMember {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@unique([committee, email])
-  @@index([committee])
   @@map("committee_members")
 }
 
@@ -1657,7 +1657,6 @@ model PollEligibility {
   poll Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
 
   @@id([pollId, userId])
-  @@index([pollId])
   @@map("poll_eligibility")
 }
 
@@ -1829,6 +1828,7 @@ model UserBadge {
   badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
 
   @@id([userId, badgeId])
+  @@index([badgeId, awardedAt])
   @@map("user_badges")
 }
 
@@ -2659,6 +2659,7 @@ model VyapaarRoomMember {
 
   @@id([roomId, userId])
   @@unique([roomId, seat])
+  @@index([userId])
   @@map("vyapaar_room_member")
 }
 
@@ -2679,7 +2680,6 @@ model VyapaarMatch {
   players VyapaarMatchPlayer[]
 
   @@index([roomId, status])
-  @@index([status])
   @@index([status, turnExpiresAt]) // cron due-query: WHERE status='active' AND turnExpiresAt <= now
   @@map("vyapaar_match")
 }
