@@ -576,7 +576,7 @@ export function FeedContent({
             {/* Premium CTA — only for tiers below premium (premium/life/committee
                 are already at/above it, so don't upsell them). */}
             {!["premium", "life", "committee"].includes(viewer?.membership ?? "") && (
-              <div className="bg-white border border-gray-200 rounded-[4px] p-4 text-center">
+              <div data-membership-ui className="bg-white border border-gray-200 rounded-[4px] p-4 text-center">
                 <p className="text-sm font-medium text-gray-700">
                   <Sparkles className="inline h-4 w-4 text-brand mr-1" />
                   Unlock more with Premium Membership

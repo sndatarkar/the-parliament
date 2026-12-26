@@ -171,7 +171,7 @@ function MembershipButton({ tier }: { tier: MembershipTier }) {
   const nextMeta = meta.next ? MEMBERSHIP_META[meta.next] : null
 
   return (
-    <div className="space-y-1.5">
+    <div data-membership-ui className="space-y-1.5">
       <a
         href="/membership"
         className={`block w-full rounded-[4px] px-3 py-2 text-center text-xs font-bold shadow-sm transition-transform hover:scale-[1.02] ${meta.textClass}`}

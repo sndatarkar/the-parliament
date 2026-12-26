@@ -8,6 +8,7 @@ import { PURCHASABLE_PLANS, computePricing, isDeltaUpgrade, lookupPromo, isPromo
 import { getCurrent } from "@/modules/membership/service"
 import { buildReceipt, getRazorpay, publicKeyId } from "@/lib/razorpay"
 import { audit } from "@/lib/audit"
+import { membershipHidden } from "@/config/meet-day"
 
 const schema = z.object({
   planCode: z.enum(PURCHASABLE_PLANS as [PlanCode, ...PlanCode[]]),
@@ -21,6 +22,7 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    if (membershipHidden()) return badRequest("Membership payments are closed until the Alumni Meet is over.")
     const user = await requireUser()
     const { planCode, refundPolicyAcknowledged, platformFee, donate, promoCode } = schema.parse(await req.json())
 

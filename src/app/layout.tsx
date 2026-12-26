@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { plusJakartaSans, poppins } from "@/lib/fonts";
 import { SwRegistrar } from "@/components/shared/SwRegistrar";
+import { MEET_END } from "@/config/meet-day";
 import "./globals.css";
 
 // App-like on mobile: color the browser/status-bar chrome brand blue, extend
@@ -51,9 +52,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-body">
+        {/* Runs before first paint, also on prebuilt pages, and stops by itself. See config/meet-day.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(Date.now()<${MEET_END})document.documentElement.dataset.membership="off"` }} />
         <SwRegistrar />
         {children}
       </body>

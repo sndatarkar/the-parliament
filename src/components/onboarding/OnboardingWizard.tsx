@@ -13,8 +13,7 @@ import { reachedStep } from "@/app/(onboarding)/onboarding/actions"
 import type { SuggestedPerson } from "@/modules/onboarding/suggestions"
 import {
   EMPTY_ONBOARDING,
-  ONBOARDING_STEPS,
-  STEP_INDEX,
+  visibleSteps,
   buildIntroPost,
   type OnboardingData,
   type OnboardingStep,
@@ -35,8 +34,9 @@ interface OnboardingWizardProps {
 export function OnboardingWizard(props: OnboardingWizardProps) {
   const { currentStep, memberName, houseName, houseColor, batchLabel, suggestions } = props
   const router = useRouter()
+  const [steps] = useState(() => visibleSteps())
   const [step, setStep] = useState<OnboardingStep>(
-    ONBOARDING_STEPS.includes(currentStep) ? currentStep : "profile",
+    steps.includes(currentStep) ? currentStep : currentStep === "plan" ? "intro" : "profile",
   )
   const [data, setData] = useState<OnboardingData>(() => ({
     ...EMPTY_ONBOARDING,
@@ -56,17 +56,17 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
   }, [router])
 
   const next = useCallback(() => {
-    const i = ONBOARDING_STEPS.indexOf(step)
-    if (i < ONBOARDING_STEPS.length - 1) goTo(ONBOARDING_STEPS[i + 1])
-  }, [step, goTo])
+    const i = steps.indexOf(step)
+    if (i < steps.length - 1) goTo(steps[i + 1])
+  }, [step, steps, goTo])
 
   // Skip advances without saving, but records the furthest step server-side.
   const skip = useCallback(() => {
-    const i = ONBOARDING_STEPS.indexOf(step)
-    const nextStep = ONBOARDING_STEPS[Math.min(i + 1, ONBOARDING_STEPS.length - 1)]
+    const i = steps.indexOf(step)
+    const nextStep = steps[Math.min(i + 1, steps.length - 1)]
     void reachedStep(nextStep)
     goTo(nextStep)
-  }, [step, goTo])
+  }, [step, steps, goTo])
 
   // Draft the intro once the details are in.
   const introText = useMemo(
@@ -79,7 +79,7 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
       {/* Left — form */}
       <div className="flex flex-1 items-start justify-center px-4 py-8 sm:px-8 sm:py-12">
         <div className="w-full max-w-xl">
-          <StepIndicator current={step} />
+          <StepIndicator current={step} steps={steps} />
           <div className="mt-8">
             {step === "profile" && <StepProfile data={data.profile} set={(p) => patch("profile", p)} onNext={next} />}
             {step === "work" && <StepWork data={data.work} set={(p) => patch("work", p)} onNext={next} onSkip={skip} />}
