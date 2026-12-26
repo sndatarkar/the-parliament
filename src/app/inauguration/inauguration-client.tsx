@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Scissors } from "lucide-react"
 import { LogoMark } from "@/components/shared/Logo"
-import { HOUSE_COLORS, HouseConfetti } from "./house-confetti"
+import { HouseConfetti } from "./house-confetti"
+import { RibbonCut } from "./ribbon-cut"
 
 type Stone = { id: string; name: string; number?: number }
 type Wall = { count: number; stones: Stone[] }
@@ -43,7 +43,7 @@ export function InaugurationClient({ initialWall }: { initialWall: Wall }) {
         </p>
 
         {!cut ? (
-          <Ribbon onSnip={() => setBursts(1)} onCut={() => setCut(true)} />
+          <RibbonCut onSnip={() => setBursts(1)} onDone={() => setCut(true)} />
         ) : (
           <Plaque mine={mine} onAdded={(s) => { setMine(s); setBursts((n) => n + 1) }} />
         )}
@@ -71,51 +71,6 @@ export function InaugurationClient({ initialWall }: { initialWall: Wall }) {
         </section>
       </div>
     </main>
-  )
-}
-
-function Ribbon({ onSnip, onCut }: { onSnip: () => void; onCut: () => void }) {
-  const [falling, setFalling] = useState(false)
-
-  function cut() {
-    if (falling) return
-    setFalling(true)
-    onSnip()
-    setTimeout(onCut, 1100)
-  }
-
-  const half = "absolute top-1/2 w-[52%] transition-all duration-[900ms] ease-in"
-  const stripes = HOUSE_COLORS.map((c) => <span key={c} className="block h-2.5" style={{ backgroundColor: c }} />)
-
-  return (
-    <section className="mt-8 text-center">
-      <h1 className="text-4xl leading-tight text-charcoal-800">Today&rsquo;s chief guest is you.</h1>
-      <div className="relative -mx-5 mt-7 h-52 overflow-hidden bg-white" aria-hidden>
-        <p className="pt-7 font-heading text-4xl font-extrabold text-brand-600">nnawca.org</p>
-        <div className={`${half} left-0 origin-left ${falling ? "translate-y-24 rotate-[28deg] opacity-0" : ""}`}>{stripes}</div>
-        <div className={`${half} right-0 origin-right ${falling ? "translate-y-24 -rotate-[28deg] opacity-0" : ""}`}>{stripes}</div>
-        <svg
-          viewBox="0 0 120 90"
-          className={`absolute left-1/2 top-1/2 h-28 w-36 -translate-x-1/2 -translate-y-[1.6rem] transition-all duration-[900ms] ease-in ${falling ? "translate-y-40 opacity-0" : ""}`}
-        >
-          {/* One tail per house, then the two loops and the knot. */}
-          {HOUSE_COLORS.map((c, i) => (
-            <path key={c} d="M55 36h10l3 48-8-5-8 5z" fill={c} transform={`rotate(${50 - i * 20} 60 36)`} />
-          ))}
-          <path d="M60 34C40 4 6 4 8 32s34 26 52 4z" fill="#e8503a" />
-          <path d="M60 34c20-30 54-30 52-2s-34 26-52 4z" fill="#e75480" />
-          <circle cx="60" cy="35" r="10" fill="#ffe135" />
-        </svg>
-      </div>
-      <button
-        type="button"
-        onClick={cut}
-        disabled={falling}
-        className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-[5px] bg-brand-600 px-6 py-4 text-lg font-bold text-white shadow-md transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 sm:w-auto"
-      >
-        <Scissors size={22} aria-hidden /> Cut the ribbon
-      </button>
-    </section>
   )
 }
 
