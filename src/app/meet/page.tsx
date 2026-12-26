@@ -33,7 +33,7 @@ export default async function MeetPage({
             NNAWCA
           </p>
           <h1 className="mt-5 text-3xl leading-tight">Welcome back to school.</h1>
-          <p className="mt-1.5 text-sm">Alumni Meet, 27 December 2026, JNV Navegaon Khairi</p>
+          <p className="mt-1.5 text-sm">Alumni Meet 2026, JNV Navegaon Khairi</p>
         </div>
       </header>
       <div className="mx-auto max-w-xl px-5 py-7">

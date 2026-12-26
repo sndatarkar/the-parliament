@@ -175,7 +175,7 @@ function Plaque({ mine, onAdded }: { mine: Stone | null; onAdded: (s: Stone) => 
             </button>
           </form>
         )}
-        <p className="mt-5 text-sm">27 December 2026, JNV Navegaon Khairi</p>
+        <p className="mt-5 text-sm">Alumni Meet 2026, JNV Navegaon Khairi</p>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Link href="/" className="rounded-[5px] bg-brand-600 py-3.5 text-center text-sm font-bold text-white transition-colors hover:bg-brand-700">
