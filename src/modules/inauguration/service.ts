@@ -50,8 +50,19 @@ export async function getWall() {
   return { count, stones }
 }
 
+/** Every name on the stone, first signer first. The position is the person's number. */
+export async function listInaugurators() {
+  return prisma.inaugurationStone.findMany({
+    where: { hiddenAt: null },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true, name: true },
+  })
+}
+
 export async function addStone(name: string) {
-  return prisma.inaugurationStone.create({ data: { name }, select: { id: true, name: true } })
+  const stone = await prisma.inaugurationStone.create({ data: { name }, select: { id: true, name: true, createdAt: true } })
+  const number = await prisma.inaugurationStone.count({ where: { hiddenAt: null, createdAt: { lte: stone.createdAt } } })
+  return { id: stone.id, name: stone.name, number }
 }
 
 export async function hideStone(id: string) {

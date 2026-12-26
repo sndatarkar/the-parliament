@@ -90,7 +90,10 @@ export function InaugurationAdmin({ open, openAt, wall }: Props) {
       </section>
 
       <section className="mt-6 rounded-[5px] border border-gray-200 bg-white p-4">
-        <SectionHeader title={`Name stones (${wall.count})`} />
+        <SectionHeader
+          title={`Name stones (${wall.count})`}
+          action={<a href="/inaugurators" target="_blank" className="text-xs font-medium text-blue-600 hover:underline">Open the Inaugurators page</a>}
+        />
         {wall.stones.length === 0 ? (
           <EmptyState title="No names yet" description="Names appear here as people sign the stone." />
         ) : (

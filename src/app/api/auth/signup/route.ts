@@ -45,7 +45,7 @@ export function generateUsername(name: string): string {
 const RESERVED_USERNAMES = new Set([
   "feed", "directory", "connections", "business", "businesses", "events", "groups",
   "membership", "notifications", "settings", "compose", "messages", "network",
-  "profile", "admin", "auth", "api", "onboarding", "companies", "meet", "inauguration",
+  "profile", "admin", "auth", "api", "onboarding", "companies", "meet", "inauguration", "inaugurators",
 ]);
 
 async function ensureUniqueUsername(base: string): Promise<string> {
