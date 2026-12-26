@@ -79,7 +79,7 @@ function WaitingRoom({ email, openAt }: { email: string; openAt: string | null }
           : "The inauguration has not started yet. Keep this page open and it will take you there."}
       </p>
       <div className="mt-6 flex h-3 overflow-hidden rounded-full" aria-hidden>
-        {["bg-house-aravali", "bg-house-nilgiri", "bg-house-shiwalik", "bg-house-udaigiri"].map((c, i) => (
+        {["bg-house-aravali", "bg-house-nilgiri", "bg-house-shiwalik", "bg-house-udaigiri", "bg-house-indira", "bg-house-laxmi"].map((c, i) => (
           <span key={c} className={`flex-1 animate-pulse ${c}`} style={{ animationDelay: `${i * 0.25}s` }} />
         ))}
       </div>

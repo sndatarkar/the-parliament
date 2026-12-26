@@ -3,19 +3,18 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Scissors } from "lucide-react"
-import Confetti from "@/components/games/Confetti"
 import { LogoMark } from "@/components/shared/Logo"
+import { HOUSE_COLORS, HouseConfetti } from "./house-confetti"
 
 type Stone = { id: string; name: string }
 type Wall = { count: number; stones: Stone[] }
 
-const STRIPES = ["bg-house-aravali", "bg-house-nilgiri", "bg-house-shiwalik", "bg-house-udaigiri"]
 // Polished black granite with gold lettering, like the plaque at any school inauguration.
 const GRANITE = "bg-[linear-gradient(135deg,#2b2b31,#141417_45%,#26262c)] text-[#f0c75e]"
 
 export function InaugurationClient({ initialWall }: { initialWall: Wall }) {
   const [cut, setCut] = useState(false)
-  const [celebrating, setCelebrating] = useState(false)
+  const [bursts, setBursts] = useState(0)
   const [mine, setMine] = useState<Stone | null>(null)
   const [wall, setWall] = useState(initialWall)
 
@@ -31,27 +30,22 @@ export function InaugurationClient({ initialWall }: { initialWall: Wall }) {
     return () => clearInterval(timer)
   }, [])
 
-  function celebrate() {
-    setCelebrating(true)
-    setTimeout(() => setCelebrating(false), 4500)
-  }
-
   const listed = mine !== null && wall.stones.some((s) => s.id === mine.id)
   const stones = mine && !listed ? [mine, ...wall.stones] : wall.stones
   const count = wall.count + (mine && !listed ? 1 : 0)
 
   return (
     <main className="min-h-[100dvh] overflow-x-hidden bg-brand-50">
-      {celebrating && <Confetti />}
+      {bursts > 0 && <HouseConfetti key={bursts} />}
       <div className="mx-auto max-w-2xl px-5 pb-14 pt-6">
         <p className="flex items-center gap-2 font-heading text-lg font-extrabold text-charcoal-800">
           <LogoMark className="h-8 w-8" /> NNAWCA
         </p>
 
         {!cut ? (
-          <Ribbon onCut={() => { setCut(true); celebrate() }} />
+          <Ribbon onSnip={() => setBursts(1)} onCut={() => setCut(true)} />
         ) : (
-          <Plaque mine={mine} onAdded={(s) => { setMine(s); celebrate() }} />
+          <Plaque mine={mine} onAdded={(s) => { setMine(s); setBursts((n) => n + 1) }} />
         )}
 
         <section className="mt-12">
@@ -75,17 +69,18 @@ export function InaugurationClient({ initialWall }: { initialWall: Wall }) {
   )
 }
 
-function Ribbon({ onCut }: { onCut: () => void }) {
+function Ribbon({ onSnip, onCut }: { onSnip: () => void; onCut: () => void }) {
   const [falling, setFalling] = useState(false)
 
   function cut() {
     if (falling) return
     setFalling(true)
-    setTimeout(onCut, 900)
+    onSnip()
+    setTimeout(onCut, 1100)
   }
 
   const half = "absolute top-1/2 w-[52%] transition-all duration-[900ms] ease-in"
-  const stripes = STRIPES.map((c) => <span key={c} className={`block h-3 ${c}`} />)
+  const stripes = HOUSE_COLORS.map((c) => <span key={c} className="block h-2.5" style={{ backgroundColor: c }} />)
 
   return (
     <section className="mt-8 text-center">
@@ -98,9 +93,13 @@ function Ribbon({ onCut }: { onCut: () => void }) {
           viewBox="0 0 120 90"
           className={`absolute left-1/2 top-1/2 h-28 w-36 -translate-x-1/2 -translate-y-[1.6rem] transition-all duration-[900ms] ease-in ${falling ? "translate-y-40 opacity-0" : ""}`}
         >
-          <path d="M54 40 34 86l12-4 8 8 10-46zM66 40l20 46-12-4-8 8-10-46z" fill="#b93422" />
-          <path d="M60 34C40 4 6 4 8 32s34 26 52 4zM60 34c20-30 54-30 52-2s-34 26-52 4z" fill="#e8503a" />
-          <circle cx="60" cy="35" r="11" fill="#b93422" />
+          {/* One tail per house, then the two loops and the knot. */}
+          {HOUSE_COLORS.map((c, i) => (
+            <path key={c} d="M55 36h10l3 48-8-5-8 5z" fill={c} transform={`rotate(${50 - i * 20} 60 36)`} />
+          ))}
+          <path d="M60 34C40 4 6 4 8 32s34 26 52 4z" fill="#e8503a" />
+          <path d="M60 34c20-30 54-30 52-2s-34 26-52 4z" fill="#e75480" />
+          <circle cx="60" cy="35" r="10" fill="#ffe135" />
         </svg>
       </div>
       <button
