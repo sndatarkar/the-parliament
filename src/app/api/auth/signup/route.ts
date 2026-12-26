@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { colorAvatar } from "@/lib/avatar";
 import { followAnchorBothWays } from "@/modules/connections/anchor";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, meetDayLimit } from "@/lib/rate-limit";
 import { createEmailCode } from "@/lib/email-code";
 import { sendEmail } from "@/lib/email";
 import { getDefaultSchoolId } from "@/lib/school";
@@ -61,23 +61,13 @@ async function ensureUniqueUsername(base: string): Promise<string> {
   return `${base}-${Date.now().toString(36)}`;
 }
 
-// Everyone at the Alumni Meet signs up from the same few networks (venue Wi-Fi,
-// shared mobile IPs), so the usual 5 per hour would block the sixth person.
-// Raised for 27 Dec 2026 India time only.
-const MEET_START = Date.parse("2026-12-27T00:00:00+05:30");
-const MEET_END = Date.parse("2026-12-28T00:00:00+05:30");
-
-export function signupLimitPerHour(now = Date.now()): number {
-  return now >= MEET_START && now < MEET_END ? 500 : 5;
-}
-
 export async function POST(req: NextRequest) {
   try {
     const ip = clientIp(req);
     const limit = await checkRateLimit({
       bucket: "auth.signup.ip",
       identifier: ip,
-      limit: signupLimitPerHour(),
+      limit: meetDayLimit(5, 2000),
       windowSec: 3600,
     });
     if (!limit.allowed) {

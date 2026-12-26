@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
   // Generous on purpose: the whole hall may share one IP address.
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown"
-  if (!(await rateLimitOk({ bucket: "inauguration.stone.ip", identifier: ip, limit: 200, windowSec: 600 }))) {
+  if (!(await rateLimitOk({ bucket: "inauguration.stone.ip", identifier: ip, limit: 1000, windowSec: 600 }))) {
     return NextResponse.json({ error: "Too many names at once. Please try again in a minute." }, { status: 429 })
   }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { parseOpenAt, stoneNameSchema } from "@/modules/inauguration/service"
-import { signupLimitPerHour } from "@/app/api/auth/signup/route"
+import { meetDayLimit } from "@/lib/rate-limit"
 
 describe("parseOpenAt", () => {
   it("reads a saved time and treats anything else as not started", () => {
@@ -21,11 +21,11 @@ describe("stoneNameSchema", () => {
   })
 })
 
-describe("signupLimitPerHour", () => {
+describe("meetDayLimit", () => {
   it("is raised only on the day of the meet, India time", () => {
-    expect(signupLimitPerHour(Date.parse("2026-12-26T23:59:59+05:30"))).toBe(5)
-    expect(signupLimitPerHour(Date.parse("2026-12-27T00:00:00+05:30"))).toBe(500)
-    expect(signupLimitPerHour(Date.parse("2026-12-27T23:59:59+05:30"))).toBe(500)
-    expect(signupLimitPerHour(Date.parse("2026-12-28T00:00:00+05:30"))).toBe(5)
+    expect(meetDayLimit(5, 2000, Date.parse("2026-12-26T23:59:59+05:30"))).toBe(5)
+    expect(meetDayLimit(5, 2000, Date.parse("2026-12-27T00:00:00+05:30"))).toBe(2000)
+    expect(meetDayLimit(5, 2000, Date.parse("2026-12-27T23:59:59+05:30"))).toBe(2000)
+    expect(meetDayLimit(5, 2000, Date.parse("2026-12-28T00:00:00+05:30"))).toBe(5)
   })
 })

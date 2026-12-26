@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import { resetPassword } from "@/lib/password-reset"
-import { enforceRateLimit, RateLimitedError } from "@/lib/rate-limit"
+import { enforceRateLimit, RateLimitedError, meetDayLimit } from "@/lib/rate-limit"
 
 export async function POST(req: Request) {
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
-    await enforceRateLimit({ bucket: "auth.reset.ip", identifier: ip, limit: 10, windowSec: 900 })
+    await enforceRateLimit({ bucket: "auth.reset.ip", identifier: ip, limit: meetDayLimit(10, 500), windowSec: 900 })
     const { token, password } = await req.json()
     if (!token || typeof token !== "string") {
       return NextResponse.json({ error: "Missing token" }, { status: 400 })
