@@ -1,3 +1,5 @@
+import { membershipHidden } from "@/config/meet-day"
+
 // Onboarding flow — post-verification wizard.
 // Split-screen: left = form, right = live preview.
 // Steps: verify email → profile (mandatory) → work → follow → plan → introduce.
@@ -6,6 +8,10 @@
 // the profile step.
 export const ONBOARDING_STEPS = ["profile", "work", "follow", "plan", "intro"] as const
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
+
+/** Steps to show now. The plan step is left out while membership is hidden. */
+export const visibleSteps = (now?: number): OnboardingStep[] =>
+  ONBOARDING_STEPS.filter((s) => s !== "plan" || !membershipHidden(now))
 
 export const STEP_INDEX: Record<OnboardingStep, number> = {
   profile: 0,

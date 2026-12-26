@@ -39,7 +39,8 @@ export function UpgradePrompt({
       <div className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-brand-50 text-brand">
         <Lock className="h-5 w-5" />
       </div>
-      <div>
+      <p data-membership-closed className="text-sm font-semibold text-gray-800">{feature} opens after the Alumni Meet.</p>
+      <div data-membership-ui>
         <p className="text-sm font-semibold text-gray-800">{feature} is a {nextName} feature</p>
         <p className="mt-0.5 text-xs text-gray-500">Upgrade your membership to unlock it.</p>
       </div>

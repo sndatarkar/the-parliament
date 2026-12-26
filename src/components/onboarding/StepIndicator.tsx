@@ -1,15 +1,15 @@
 "use client"
 
 import { Check } from "lucide-react"
-import { ONBOARDING_STEPS, STEP_INDEX, STEP_LABELS } from "@/lib/onboarding"
+import { STEP_LABELS } from "@/lib/onboarding"
 import type { OnboardingStep } from "@/lib/onboarding"
 
-export function StepIndicator({ current }: { current: OnboardingStep }) {
-  const currentIdx = STEP_INDEX[current]
+export function StepIndicator({ current, steps }: { current: OnboardingStep; steps: OnboardingStep[] }) {
+  const currentIdx = steps.indexOf(current)
 
   return (
     <div className="flex items-center justify-center gap-1 sm:gap-2">
-      {ONBOARDING_STEPS.map((step, i) => {
+      {steps.map((step, i) => {
         const isCompleted = i < currentIdx
         const isCurrent = i === currentIdx
         return (
@@ -32,7 +32,7 @@ export function StepIndicator({ current }: { current: OnboardingStep }) {
             >
               {STEP_LABELS[step]}
             </span>
-            {i < ONBOARDING_STEPS.length - 1 && (
+            {i < steps.length - 1 && (
               <div className={`hidden h-0.5 w-6 sm:block sm:w-10 ${isCompleted ? "bg-brand" : "bg-gray-200"}`} />
             )}
           </div>

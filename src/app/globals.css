@@ -324,3 +324,11 @@ h1, h2 {
   --color-brand-600:#7c3aed; --color-brand-700:#6d28d9; --color-brand-800:#5b21b6;
   --color-brand-900:#4c1d95; --color-brand:#8b5cf6;
 }
+
+/* No membership plans or upsells until the Alumni Meet is over (config/meet-day.ts). */
+html[data-membership="off"] :is(a[href^="/membership"], a[href^="/upgrade"], a[href="/join"], [data-membership-ui]) {
+  display: none !important;
+}
+html:not([data-membership="off"]) [data-membership-closed] {
+  display: none;
+}

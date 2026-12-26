@@ -99,7 +99,7 @@ export default async function SettingsPage() {
                 <Row label="Username" value={user.username ? `@${user.username}` : "—"} />
                 <Row label="Email" value={user.email} />
                 <Row label="Status" value={user.status} />
-                <Row label="Membership" value={`${user.membershipStatus}${user.isVerified ? " · verified" : ""}`} />
+                <div data-membership-ui><Row label="Membership" value={`${user.membershipStatus}${user.isVerified ? " · verified" : ""}`} /></div>
               </dl>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="/profile/edit" className="rounded-[4px] bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Edit profile</Link>

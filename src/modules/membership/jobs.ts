@@ -1,3 +1,4 @@
+import { membershipHidden } from "@/config/meet-day"
 import type { PgBoss } from "pg-boss"
 import { prisma } from "@/lib/prisma"
 import { QUEUE } from "@/lib/jobs"
@@ -230,6 +231,7 @@ async function razorpayReconcileHandler() {
 }
 
 async function upsellNudgeHandler() {
+  if (membershipHidden()) return
   const thresholds = [30, 60, 90]
   const now = Date.now()
   const base = process.env.AUTH_URL || "https://nnawca.org"

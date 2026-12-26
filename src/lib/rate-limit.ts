@@ -1,4 +1,5 @@
 import { redis } from "@/lib/redis"
+import { MEET_END, MEET_START } from "@/config/meet-day"
 
 export interface RateLimitInput {
   bucket: string
@@ -16,9 +17,6 @@ export interface RateLimitResult {
 // Everyone at the Alumni Meet shares a few IP addresses (venue Wi-Fi, mobile
 // networks), so per-IP limits meant for one household would block the hall. Raised
 // for 27 Dec 2026 India time only; per-email limits stay as they are.
-const MEET_START = Date.parse("2026-12-27T00:00:00+05:30")
-const MEET_END = Date.parse("2026-12-28T00:00:00+05:30")
-
 export function meetDayLimit(normal: number, meetDay: number, now = Date.now()): number {
   return now >= MEET_START && now < MEET_END ? meetDay : normal
 }
