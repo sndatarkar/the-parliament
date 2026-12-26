@@ -39,8 +39,8 @@ export const FEED_ADS: FeedPost[] = [
     isSponsored: true,
     sponsorName: "NNAWCA",
     sponsorSubhead: "House ad · advertise with us",
-    // Internal advertise/sponsorship page.
-    sponsorUrl: "/sponsorship",
+    // /sponsorship is hidden until its amounts are filled in (config/hidden-pages.ts).
+    sponsorUrl: "/contact",
     sponsorTagline: "Put your business in front of JNV Nagpur alumni.",
     content:
       "Your ad here, seen across the alumni feed — just ₹3,650 per year, one flat rate. Support NNAWCA and grow your business.",

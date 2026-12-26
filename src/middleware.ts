@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { membershipHidden } from "@/config/meet-day"
+import { HIDDEN_PAGES } from "@/config/hidden-pages"
 
 // Member-area path prefixes that require a session. Guest-viewable surfaces are
 // deliberately left OUT so they fall through untouched: /[username] profiles,
@@ -52,10 +53,11 @@ export function isProtectedPath(pathname: string): boolean {
 }
 
 const MEMBERSHIP_PAGES = ["/membership", "/upgrade", "/join"]
+const isUnder = (pathname: string, pages: string[]) => pages.some((p) => pathname === p || pathname.startsWith(p + "/"))
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
-  if (membershipHidden() && MEMBERSHIP_PAGES.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+  if (isUnder(pathname, HIDDEN_PAGES) || (membershipHidden() && isUnder(pathname, MEMBERSHIP_PAGES))) {
     return NextResponse.redirect(new URL("/", req.url))
   }
   if (!isProtectedPath(pathname)) return NextResponse.next()
