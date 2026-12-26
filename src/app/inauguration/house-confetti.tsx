@@ -17,9 +17,16 @@ type Piece = {
 const lighter = (hex: string) =>
   `rgb(${[1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(v + (255 - v) * 0.4) }).join(",")})`
 
-const LAST_MS = 7000
+// Four cannon shots with a drum-like beat: tush-tush, tush, tush.
+const SHOTS: { at: number; from: ("left" | "right")[]; pieces: number; power: number }[] = [
+  { at: 0, from: ["left"], pieces: 45, power: 1 },
+  { at: 200, from: ["right"], pieces: 45, power: 1 },
+  { at: 850, from: ["left", "right"], pieces: 64, power: 1.08 },
+  { at: 1500, from: ["left", "right"], pieces: 90, power: 1.2 },
+]
+const LAST_MS = 8000
 
-/** One celebration: poppers fire from both lower corners while ribbons fall from above. */
+/** One celebration: four cannon shots from the lower corners, then ribbons drift down. */
 export function HouseConfetti() {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -44,19 +51,21 @@ export function HouseConfetti() {
       }
     }
     const pieces: Piece[] = []
-    for (let i = 0; i < 130; i++) {
-      const left = i % 2 === 0
-      const angle = rand(0.95, 1.5) // radians above the horizon
-      const speed = rand(0.8, 1.45) * Math.sqrt(H) * 48
-      pieces.push(piece(i >> 1, {
-        kind: i % 5 === 0 ? "ribbon" : i % 5 === 1 ? "dot" : "paper",
-        x: left ? -10 : W + 10, y: H * 0.92,
-        vx: Math.cos(angle) * speed * (left ? 1 : -1) * Math.min(1, W / 700 + 0.35), vy: -Math.sin(angle) * speed,
-        delay: i < 80 ? rand(0, 120) : rand(650, 800), // two shots
-      }))
+    for (const shot of SHOTS) {
+      for (let i = 0; i < shot.pieces; i++) {
+        const dir = shot.from[i % shot.from.length] === "left" ? 1 : -1
+        const angle = rand(1, 1.5) // radians above the horizon
+        const speed = rand(0.45, 1.3) * shot.power * Math.sqrt(H) * 78
+        pieces.push(piece(Math.floor(i / shot.from.length), {
+          kind: i % 5 < 1 ? "ribbon" : i % 5 < 2 ? "dot" : "paper",
+          x: dir > 0 ? -6 : W + 6, y: H * 0.94,
+          vx: Math.cos(angle) * speed * dir * Math.min(1, W / 700 + 0.35), vy: -Math.sin(angle) * speed,
+          delay: shot.at + rand(0, 35), // the whole load leaves at once, so each shot reads as a bang
+        }))
+      }
     }
     for (let i = 0; i < 24; i++) {
-      pieces.push(piece(i, { kind: "ribbon", x: ((i * 7) % 24 + rand(0.2, 0.8)) * (W / 24), y: rand(-160, -60), vy: rand(60, 130), delay: rand(0, 2200) }))
+      pieces.push(piece(i, { kind: "ribbon", x: ((i * 7) % 24 + rand(0.2, 0.8)) * (W / 24), y: rand(-160, -60), vy: rand(60, 130), delay: SHOTS[3].at + rand(0, 2200) }))
     }
 
     function draw(p: Piece, t: number) {
@@ -102,9 +111,9 @@ export function HouseConfetti() {
       ctx!.globalAlpha = Math.min(1, (LAST_MS - age) / 900)
       for (const p of pieces) {
         if (age < p.delay) continue
-        const drag = p.kind === "ribbon" ? 1.9 : 1.5
+        const drag = p.kind === "ribbon" ? 2.6 : 2.3
         p.vx -= p.vx * drag * dt
-        p.vy += (p.kind === "ribbon" ? 330 : 420) * dt - p.vy * drag * dt
+        p.vy += (p.kind === "ribbon" ? 430 : 520) * dt - p.vy * drag * dt
         p.x += (p.vx + Math.sin(p.turn + (now / 1000) * 2) * 26) * dt
         p.y += p.vy * dt
         if (p.y < H + 120) draw(p, (now - start) / 1000)
