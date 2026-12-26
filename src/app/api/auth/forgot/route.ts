@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { createResetToken, resetUrl } from "@/lib/password-reset"
 import { sendEmail } from "@/lib/email"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { checkRateLimit, meetDayLimit } from "@/lib/rate-limit"
 
 function clientIp(req: NextRequest): string {
   const fwd = req.headers.get("x-forwarded-for")
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     const ipLimit = await checkRateLimit({
       bucket: "auth.forgot.ip",
       identifier: ip,
-      limit: 5,
+      limit: meetDayLimit(5, 500),
       windowSec: 900,
     })
     if (!ipLimit.allowed) return NextResponse.json({ ok: true })

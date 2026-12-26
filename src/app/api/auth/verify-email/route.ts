@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server"
 import { consumeVerifyToken } from "@/lib/email-verify"
-import { enforceRateLimit, RateLimitedError } from "@/lib/rate-limit"
+import { enforceRateLimit, RateLimitedError, meetDayLimit } from "@/lib/rate-limit"
 
 export async function POST(req: Request) {
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
-    await enforceRateLimit({ bucket: "auth.verify.ip", identifier: ip, limit: 20, windowSec: 900 })
+    await enforceRateLimit({ bucket: "auth.verify.ip", identifier: ip, limit: meetDayLimit(20, 500), windowSec: 900 })
 
     const { token } = await req.json()
     if (!token || typeof token !== "string") {

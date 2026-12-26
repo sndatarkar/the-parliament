@@ -62,6 +62,7 @@ export const NAV: NavSection[] = [
       { label: "Verification", href: "/admin/verification", icon: "ShieldCheck", permission: "verification:read", badge: "pendingVerifications" },
       { label: "Groups", href: "/admin/groups", icon: "UsersThree", permission: "groups:manage" },
       { label: "Events", href: "/admin/events", icon: "CalendarDots", permission: "events:manage" },
+      { label: "Inauguration", href: "/admin/inauguration", icon: "Sparkle", permission: "events:manage" },
       { label: "AMA Sessions", href: "/admin/ama", icon: "VideoCamera", adminOnly: true },
       { label: "Committees", href: "/admin/committees", icon: "Bank", adminOnly: true },
       { label: "Committee Roster", href: "/admin/committee-roster", icon: "UserCircle", adminOnly: true },

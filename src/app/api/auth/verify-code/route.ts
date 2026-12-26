@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { checkRateLimit, meetDayLimit } from "@/lib/rate-limit"
 import { createEmailCode, verifyEmailCode } from "@/lib/email-code"
 import { sendEmail } from "@/lib/email"
 
@@ -20,7 +20,7 @@ const schema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const ip = clientIp(req)
-    const limit = await checkRateLimit({ bucket: "auth.verifycode.ip", identifier: ip, limit: 15, windowSec: 900 })
+    const limit = await checkRateLimit({ bucket: "auth.verifycode.ip", identifier: ip, limit: meetDayLimit(15, 1000), windowSec: 900 })
     if (!limit.allowed) {
       return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 })
     }
@@ -28,6 +28,12 @@ export async function POST(req: NextRequest) {
     const parsed = schema.safeParse(await req.json())
     if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 })
     const { email, code, resend } = parsed.data
+
+    // Bounds code guesses and resends per account, however many IPs are used.
+    const perEmail = await checkRateLimit({ bucket: "auth.verifycode.email", identifier: email, limit: 15, windowSec: 900 })
+    if (!perEmail.allowed) {
+      return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 })
+    }
 
     const user = await prisma.user.findUnique({ where: { email }, select: { id: true, legalName: true, emailVerifiedAt: true } })
 

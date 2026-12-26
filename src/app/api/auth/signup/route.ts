@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { colorAvatar } from "@/lib/avatar";
 import { followAnchorBothWays } from "@/modules/connections/anchor";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, meetDayLimit } from "@/lib/rate-limit";
 import { createEmailCode } from "@/lib/email-code";
 import { sendEmail } from "@/lib/email";
 import { getDefaultSchoolId } from "@/lib/school";
@@ -45,7 +45,7 @@ export function generateUsername(name: string): string {
 const RESERVED_USERNAMES = new Set([
   "feed", "directory", "connections", "business", "businesses", "events", "groups",
   "membership", "notifications", "settings", "compose", "messages", "network",
-  "profile", "admin", "auth", "api", "onboarding", "companies",
+  "profile", "admin", "auth", "api", "onboarding", "companies", "meet", "inauguration",
 ]);
 
 async function ensureUniqueUsername(base: string): Promise<string> {
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     const limit = await checkRateLimit({
       bucket: "auth.signup.ip",
       identifier: ip,
-      limit: 5,
+      limit: meetDayLimit(5, 2000),
       windowSec: 3600,
     });
     if (!limit.allowed) {

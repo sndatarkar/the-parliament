@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { cached, invalidate } from "@/lib/redis";
 import { computeIsAdmin } from "@/modules/auth/admin";
-import { enforceRateLimit } from "@/lib/rate-limit";
+import { enforceRateLimit, meetDayLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
 import { shouldRefreshToken } from "@/lib/session-refresh";
 import { resolveActivePlan, type MembershipRow } from "@/lib/membership-cycle";
@@ -49,7 +49,7 @@ export const { handlers, auth: baseAuth, signIn, signOut } = NextAuth({
         const ip =
           request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ||
           "unknown";
-        await enforceRateLimit({ bucket: "auth.login.ip", identifier: ip, limit: 20, windowSec: 900 });
+        await enforceRateLimit({ bucket: "auth.login.ip", identifier: ip, limit: meetDayLimit(20, 1000), windowSec: 900 });
         await enforceRateLimit({ bucket: "auth.login.email", identifier: email.toLowerCase(), limit: 8, windowSec: 900 });
 
         const user = await prisma.user.findUnique({ where: { email } });
