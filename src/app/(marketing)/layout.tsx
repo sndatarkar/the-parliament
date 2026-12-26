@@ -3,6 +3,7 @@ import { StickyNav } from "@/components/homepage/StickyNav"
 import { Footer } from "@/components/homepage/Footer"
 import { optionalUser } from "@/modules/auth/session"
 import { prisma } from "@/lib/prisma"
+import { HIDDEN_PAGES } from "@/config/hidden-pages"
 
 const NAV_LINKS = [
   { label: "About", href: "/about" },
@@ -45,7 +46,7 @@ const FOOTER_COLUMNS = [
       { label: "Terms", href: "/terms" },
     ],
   },
-]
+].map((col) => ({ ...col, links: col.links.filter((l) => !HIDDEN_PAGES.includes(l.href)) }))
 
 export default async function MarketingLayout({ children }: { children: ReactNode }) {
   const session = await optionalUser()

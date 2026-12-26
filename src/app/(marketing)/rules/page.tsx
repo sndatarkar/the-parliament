@@ -314,7 +314,7 @@ export default function RulesPage() {
         title="Questions about how we're run?"
         sub="The committee is happy to walk any member through our governance and accounts."
         primary={{ label: "Contact the committee", href: "/contact" }}
-        secondary={{ label: "Read the Memorandum", href: "/moa" }}
+        secondary={{ label: "About NNAWCA", href: "/about" }}
       />
     </>
   )

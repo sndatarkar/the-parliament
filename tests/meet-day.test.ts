@@ -27,5 +27,7 @@ describe("membership during the Alumni Meet", () => {
     for (const p of ["/", "/meet", "/joinery", "/events"]) expect(to(p)).toBeNull()
     vi.setSystemTime(NEXT_DAY)
     expect(to("/membership")).toBeNull()
+    // Unfinished pages stay hidden after the Meet too.
+    for (const p of ["/governance", "/moa", "/sponsorship", "/wall-of-honour"]) expect(to(p)).toBe("https://nnawca.org/")
   })
 })

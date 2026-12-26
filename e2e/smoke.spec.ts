@@ -29,7 +29,7 @@ test("sign-up page renders", async ({ page }) => {
   await expect(page.locator("form").first()).toBeVisible();
 });
 
-for (const path of ["/about", "/wall-of-honour", "/committee", "/join"]) {
+for (const path of ["/about", "/committee", "/join"]) {
   test(`public marketing page renders: ${path}`, async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (e) => pageErrors.push(e.message));

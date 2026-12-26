@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listApprovedBusinessSlugs } from "@/modules/business/service";
+import { HIDDEN_PAGES } from "@/config/hidden-pages";
 
 const BASE = "https://nnawca.org";
 
@@ -24,7 +25,7 @@ const PUBLIC_PATHS = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticEntries = PUBLIC_PATHS.map((p) => ({
+  const staticEntries = PUBLIC_PATHS.filter((p) => !HIDDEN_PAGES.includes(p)).map((p) => ({
     url: `${BASE}${p}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
