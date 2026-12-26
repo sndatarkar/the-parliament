@@ -769,6 +769,18 @@ model AdminSetting {
   @@map("admin_settings")
 }
 
+// Name stones left on the website inauguration wall (/inauguration). Anyone at the
+// Alumni Meet can add one without an account, so there is no user relation.
+model InaugurationStone {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @db.VarChar(40)
+  hiddenAt  DateTime? @map("hidden_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("inauguration_stones")
+}
+
 // Editable static pages (about/rules/faq/terms/privacy). `body` is the live
 // draft/published content; each save snapshots the prior body into a version.
 model CmsPage {

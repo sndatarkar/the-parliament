@@ -5,7 +5,7 @@
 export const RESERVED_USERNAMES = new Set([
   "feed", "directory", "community", "connections", "business", "businesses", "events",
   "groups", "membership", "notifications", "settings", "compose", "messages", "network",
-  "profile", "admin", "auth", "api", "onboarding", "companies",
+  "profile", "admin", "auth", "api", "onboarding", "companies", "meet", "inauguration",
 ])
 
 /** Normalise a raw username into its canonical slug (lowercase, hyphenated, ≤60). */

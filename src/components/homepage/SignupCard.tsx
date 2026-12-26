@@ -30,7 +30,8 @@ const inputCls =
 
 const iconCls = "pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400";
 
-export function SignupCard() {
+/** `onDone` replaces the usual jump to the email-code screen (used on /meet). */
+export function SignupCard({ onDone }: { onDone?: (email: string) => void } = {}) {
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -68,18 +69,24 @@ export function SignupCard() {
       setError(data.error ?? "Something went wrong");
       return;
     }
+    if (onDone) {
+      onDone(email.trim());
+      return;
+    }
     router.push(`/auth/verify?email=${encodeURIComponent(email.trim())}`);
   }
 
   return (
     <form className="w-full max-w-xl" onSubmit={handleSubmit}>
-      <p className="text-2xl font-extrabold tracking-tight">
-        <span className="text-brand">Homepage</span>
-        <span className="text-gray-400"> {"\\\\"} </span>
-        <span className="text-charcoal-800">Create a Free NNAWCA Account</span>
-      </p>
+      {!onDone && (
+        <p className="mb-8 text-2xl font-extrabold tracking-tight">
+          <span className="text-brand">Homepage</span>
+          <span className="text-gray-400"> {"\\\\"} </span>
+          <span className="text-charcoal-800">Create a Free NNAWCA Account</span>
+        </p>
+      )}
 
-      <div className="mt-8 grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-sm font-bold text-charcoal-800">First Name</label>
           <div className="relative">
