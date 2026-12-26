@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { GraduationCap, Building2, HeartHandshake, PartyPopper, Landmark, Smartphone, ReceiptText, Target, Wallet } from "lucide-react"
+import Image from "next/image"
+import { GraduationCap, Building2, HeartHandshake, PartyPopper, Download, ScanLine, IndianRupee, ShieldCheck } from "lucide-react"
 import {
   Section,
   SectionHeading,
@@ -12,7 +13,7 @@ import {
 export const metadata: Metadata = {
   title: "Donate — fund a Navodaya student's future",
   description:
-    "Support JNV Nagpur students and alumni through NNAWCA — scholarships, campus support and emergency aid. UPI, card or bank transfer, with 80G receipts.",
+    "Support JNV Nagpur students and alumni through NNAWCA — scholarships, campus support and emergency aid. Scan the QR with any UPI app.",
 }
 
 const CAUSES = [
@@ -44,30 +45,25 @@ const CAUSES = [
 
 const STEPS = [
   {
-    icon: Target,
-    title: "Pick a cause",
-    body: "Choose where your gift goes — or give to the general fund and let the committee direct it where it's needed most.",
+    icon: ScanLine,
+    title: "Scan the QR",
+    body: "Use any UPI app. On this phone already? Save the QR and open it from your UPI app's gallery option.",
   },
   {
-    icon: Wallet,
-    title: "Pay your way",
-    body: "UPI, card or netbanking through Razorpay, or a direct bank transfer using the details below.",
+    icon: ShieldCheck,
+    title: "Check the name",
+    body: "Your app should show Nagpur Navodaya Alumni Welfare and Charitable Association. If it does not, stop.",
   },
   {
-    icon: ReceiptText,
-    title: "Get your receipt",
-    body: "An 80G-eligible receipt lands in your inbox automatically. Keep it for your tax filing.",
+    icon: IndianRupee,
+    title: "Pay any amount",
+    body: "You decide how much. The committee uses it where it is needed most.",
   },
 ]
 
-// {{PLACEHOLDER}} — replace with the real NNAWCA bank + UPI details round-2.
-const ACCOUNT = [
-  { label: "Account Holder", value: "Nagpur Navodaya Alumni Welfare and Charitable Association" },
-  { label: "Bank Name", value: "{{Bank name & branch}}" },
-  { label: "Account Number", value: "{{Account number}}" },
-  { label: "IFSC Code", value: "{{IFSC}}" },
-  { label: "UPI Handle", value: "{{upi@bank}}" },
-]
+// The text inside public/donate-qr.png is NNAWCA's own bank QR. If the account changes,
+// replace the image and this ID together.
+const UPI_ID = "9960248733m@pnb"
 
 export default function DonatePage() {
   return (
@@ -125,7 +121,7 @@ export default function DonatePage() {
           center
           eyebrow="Where it goes"
           title="Four ways your gift works."
-          sub="Give to a specific cause, or to the general fund and let the committee direct it."
+          sub="The committee directs every gift to where it is needed most."
         />
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {CAUSES.map((c, i) => {
@@ -155,7 +151,7 @@ export default function DonatePage() {
         <SectionHeading
           eyebrow="How to give"
           accent={3}
-          title="Three steps. Two minutes."
+          title="Scan, check, pay."
         />
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => {
@@ -182,61 +178,36 @@ export default function DonatePage() {
           })}
         </div>
 
-        {/* Give options: online + bank */}
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <Reveal>
-            <div className="flex h-full flex-col rounded-[5px] border border-black/5 bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-[5px] bg-brand/10 text-brand">
-                  <Smartphone className="h-5 w-5" />
-                </span>
-                <h3 className="font-heading text-xl font-semibold text-[#1a1a1a]">
-                  Give online
-                </h3>
-              </div>
-              <p className="mt-3 text-[15px] leading-relaxed text-[#5b5b5b]">
-                Fastest way — UPI, card or netbanking, secured by Razorpay. You get an instant
-                receipt.
-              </p>
+        <Reveal>
+          <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-8 rounded-[5px] border border-black/5 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-8 md:flex-row">
+            <Image
+              src="/donate-qr.png"
+              alt={`UPI QR code to donate to NNAWCA, UPI ID ${UPI_ID}`}
+              width={1260}
+              height={1640}
+              unoptimized
+              className="h-auto w-full max-w-[320px] shrink-0"
+            />
+            <div>
+              <h3 className="font-heading text-2xl font-semibold text-[#1a1a1a]">Give with any UPI app</h3>
+              <dl className="mt-5 space-y-4">
+                <div>
+                  <dt className="text-sm text-[#5b5b5b]">Paid to</dt>
+                  <dd className="font-heading text-[15px] font-semibold text-[#1a1a1a]">Nagpur Navodaya Alumni Welfare and Charitable Association</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-[#5b5b5b]">UPI ID</dt>
+                  <dd className="select-all font-heading text-[15px] font-semibold text-[#1a1a1a] [overflow-wrap:anywhere]">{UPI_ID}</dd>
+                </div>
+              </dl>
               <a
-                href="/auth/signup"
-                className="mt-6 inline-flex w-fit rounded-[3px] bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
+                href="/donate-qr.png"
+                download="NNAWCA-donate-QR.png"
+                className="mt-6 inline-flex items-center gap-2 rounded-[3px] bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
               >
-                Donate with Razorpay
+                <Download className="h-4 w-4" aria-hidden /> Save the QR
               </a>
             </div>
-          </Reveal>
-
-          <Reveal delay={0.08}>
-            <div className="flex h-full flex-col rounded-[5px] border border-black/5 bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-[5px] bg-[#e8503a]/10 text-[#e8503a]">
-                  <Landmark className="h-5 w-5" />
-                </span>
-                <h3 className="font-heading text-xl font-semibold text-[#1a1a1a]">
-                  Bank transfer
-                </h3>
-              </div>
-              <dl className="mt-5 divide-y divide-black/5 rounded-[5px] border border-black/5 bg-[#faf9f6]">
-                {ACCOUNT.map((a) => (
-                  <div key={a.label} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                    <dt className="text-[13px] font-medium text-[#8a8a8a]">{a.label}</dt>
-                    <dd className="font-heading text-[15px] font-semibold text-[#1a1a1a] sm:text-right">{a.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </Reveal>
-        </div>
-
-        {/* 80G note */}
-        <Reveal delay={0.1}>
-          <div className="mt-6 flex items-start gap-3 rounded-[5px] border border-[#70ad47]/30 bg-[#eef6e8] p-5">
-            <ReceiptText className="mt-0.5 h-5 w-5 shrink-0 text-[#70ad47]" />
-            <p className="text-sm leading-relaxed text-[#3a3a3a]">
-              Donations to NNAWCA are eligible for tax deduction under Section 80G. Your
-              receipt with the registration details is emailed automatically after every gift.
-            </p>
           </div>
         </Reveal>
       </Section>
@@ -244,7 +215,7 @@ export default function DonatePage() {
       {/* ── CTA ── */}
       <CtaBand
         title="A small gift changes a Navodaya kid's year."
-        sub="Give once, or set up a recurring contribution — every rupee reaches the ground."
+        sub="Scan the QR and give any amount you like."
         primary={{ label: "Donate now", href: "#give" }}
         secondary={{ label: "Talk to us first", href: "/contact" }}
       />
