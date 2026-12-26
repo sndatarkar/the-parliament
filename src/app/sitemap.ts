@@ -16,6 +16,7 @@ const PUBLIC_PATHS = [
   "/contact",
   "/donate",
   "/governance",
+  "/inaugurators",
   "/join",
   "/newsroom",
   "/privacy",

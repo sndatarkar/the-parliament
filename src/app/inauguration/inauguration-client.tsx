@@ -6,7 +6,7 @@ import { Scissors } from "lucide-react"
 import { LogoMark } from "@/components/shared/Logo"
 import { HOUSE_COLORS, HouseConfetti } from "./house-confetti"
 
-type Stone = { id: string; name: string }
+type Stone = { id: string; name: string; number?: number }
 type Wall = { count: number; stones: Stone[] }
 
 // Polished black granite with gold lettering, like the plaque at any school inauguration.
@@ -63,6 +63,11 @@ export function InaugurationClient({ initialWall }: { initialWall: Wall }) {
               </li>
             ))}
           </ul>
+          {count > 0 && (
+            <Link href="/inaugurators" className="mt-5 inline-block py-2 text-sm font-bold text-brand-700 underline">
+              See every inaugurator on one stone
+            </Link>
+          )}
         </section>
       </div>
     </main>
@@ -148,7 +153,10 @@ function Plaque({ mine, onAdded }: { mine: Stone | null; onAdded: (s: Stone) => 
         <p className="font-heading text-2xl font-extrabold">nnawca.org</p>
         <p className="mt-3 text-sm">was inaugurated by</p>
         {mine ? (
-          <p className="mt-2 font-heading text-4xl font-extrabold leading-tight text-white [overflow-wrap:anywhere]">{mine.name}</p>
+          <>
+            <p className="mt-2 font-heading text-4xl font-extrabold leading-tight text-white [overflow-wrap:anywhere]">{mine.name}</p>
+            {mine.number && <p className="mt-3 text-base font-bold">Inaugurator no. {mine.number}</p>}
+          </>
         ) : (
           <form onSubmit={submit} className="mx-auto mt-3 max-w-sm">
             <label htmlFor="stone-name" className="sr-only">Your name</label>
@@ -177,6 +185,11 @@ function Plaque({ mine, onAdded }: { mine: Stone | null; onAdded: (s: Stone) => 
         <p className="mt-5 text-sm">Alumni Meet 2026, JNV Navegaon Khairi</p>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        {mine && (
+          <Link href={mine.number ? `/inaugurators?n=${mine.number}#n${mine.number}` : "/inaugurators"} className="rounded-[5px] bg-[#f0c75e] py-3.5 text-center text-sm font-bold text-black transition-colors hover:bg-[#ffdb7a] sm:col-span-2">
+            See your name on the stone
+          </Link>
+        )}
         <Link href="/" className="rounded-[5px] bg-brand-600 py-3.5 text-center text-sm font-bold text-white transition-colors hover:bg-brand-700">
           Enter nnawca.org
         </Link>

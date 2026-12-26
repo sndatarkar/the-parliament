@@ -403,7 +403,7 @@ export async function editUser(
 const RESERVED = new Set([
   "feed", "directory", "connections", "business", "businesses", "events", "groups",
   "membership", "notifications", "settings", "compose", "messages", "network",
-  "profile", "admin", "auth", "api", "onboarding", "companies", "meet", "inauguration",
+  "profile", "admin", "auth", "api", "onboarding", "companies", "meet", "inauguration", "inaugurators",
 ])
 
 export { slugify }
