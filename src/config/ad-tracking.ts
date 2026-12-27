@@ -7,7 +7,7 @@
 // only honest if delivery is measured as daily-uniques — see the AdImpression model.
 
 import { FEED_ADS } from "./feed-ads"
-import { AD_SETS } from "./ad-sets"
+import { AD_SETS, AD_SPACE_ID } from "./ad-sets"
 import { RAJMUDRA_AD, SHUBHAM_DATARKAR_AD, rajmudraHref, sponsorHref } from "./sponsor-ads"
 import { HOUSE_PRODUCTS, houseProductHref, type HouseProductKey } from "./house-products"
 
@@ -35,6 +35,7 @@ export function knownAdIds(): Set<string> {
   const ids = new Set<string>()
   for (const ad of FEED_ADS) ids.add(ad.id)
   for (const key of Object.keys(AD_SETS)) ids.add(key)
+  ids.add(AD_SPACE_ID)
   ids.add(SHUBHAM_DATARKAR_AD.id) // house sponsor for the alerts slot
   ids.add(RAJMUDRA_AD.id) // house sponsor for the email slot
   for (const p of Object.values(HOUSE_PRODUCTS)) ids.add(p.id)
@@ -81,6 +82,7 @@ export function adCatalog(): AdCatalogEntry[] {
     name: SIDEBAR_SET_LABELS[key] ?? key,
     href: AD_SETS[key as keyof typeof AD_SETS].href,
   }))
+  sidebar.push({ adId: AD_SPACE_ID, placement: "sidebar", name: "Ad space for sale", href: "mailto:admin@nnawca.org" })
   // House sponsors: Rajmudra fills the email footer, Shubham Datarkar the pinned Alerts card.
   const sponsor: AdCatalogEntry[] = [
     { adId: RAJMUDRA_AD.id, placement: "email", name: RAJMUDRA_AD.advertiser, href: rajmudraHref("email") },

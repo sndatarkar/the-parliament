@@ -93,6 +93,15 @@ export const AD_SETS: Record<AdSetKey, AdSet> = {
   },
 }
 
+/**
+ * While true, every sidebar slot shows "This ad space is for sale" (AdSpaceCard)
+ * instead of its house ad. Set it to false to bring the house ads back.
+ */
+export const SIDEBAR_FOR_SALE: boolean = true
+
+/** Tracking id of the for-sale card. */
+export const AD_SPACE_ID = "ad-space-for-sale"
+
 export const ROTATION_MS = 60 * 60 * 1000 // 1 hour
 
 // Per-set phase offset so two sets never land on the same colourway in the same

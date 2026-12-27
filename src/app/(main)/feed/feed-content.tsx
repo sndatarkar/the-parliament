@@ -35,7 +35,7 @@ import { mergePostCounts } from "@/modules/feed/live-counts"
 import type { FeedCursor } from "@/modules/feed/cursor"
 import { PostSkeleton } from "@/components/shared/feed-skeletons"
 import Image from "next/image"
-import { AdCard } from "@/components/shared/AdCard"
+import { SidebarAd } from "@/components/shared/SidebarAd"
 import { showSidebarAd } from "@/config/ad-sets"
 import { PeopleYouMayKnow } from "./PeopleYouMayKnow"
 import { PhotoReminder } from "./PhotoReminder"
@@ -598,7 +598,7 @@ export function FeedContent({
           {showSidebarAd(viewer?.membership) && (
             <div className="hidden lg:block w-full lg:w-[340px] flex-shrink-0">
               <div className="sticky top-20">
-                <AdCard set="seoAi" />
+                <SidebarAd set="seoAi" />
               </div>
             </div>
           )}

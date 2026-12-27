@@ -1,8 +1,7 @@
 import { optionalUser } from "@/modules/auth/session"
-import { showSidebarAd, type AdSetKey } from "@/config/ad-sets"
+import { showSidebarAd } from "@/config/ad-sets"
 import type { HouseProductKey } from "@/config/house-products"
-import { AdCard } from "./AdCard"
-import { HouseAdCard } from "./HouseAd"
+import { SidebarAd, type SidebarAdProps } from "./SidebarAd"
 
 /**
  * Sticky right-hand display-ad rail: 340px on desktop, hidden below `lg`, and
@@ -15,14 +14,14 @@ import { HouseAdCard } from "./HouseAd"
  * `set` = rotating image creatives (ad-sets.ts); `product` = a Timewheel house
  * product rendered as an HTML/CSS card (house-products.ts).
  */
-export async function AdRail(props: { set: AdSetKey } | { product: HouseProductKey }) {
+export async function AdRail(props: SidebarAdProps) {
   const session = await optionalUser()
   if (!showSidebarAd(session?.membershipStatus)) return null
 
   return (
     <aside className="hidden w-[340px] flex-shrink-0 lg:block">
       <div className="sticky top-20">
-        {"product" in props ? <HouseAdCard product={props.product} /> : <AdCard set={props.set} />}
+        <SidebarAd {...props} />
       </div>
     </aside>
   )
@@ -35,5 +34,5 @@ export async function AdRail(props: { set: AdSetKey } | { product: HouseProductK
 export async function HouseAdSlot({ product }: { product: HouseProductKey }) {
   const session = await optionalUser()
   if (!showSidebarAd(session?.membershipStatus)) return null
-  return <HouseAdCard product={product} />
+  return <SidebarAd product={product} />
 }

@@ -8,6 +8,7 @@ import {
   AD_EVENT_BATCH_LIMIT,
 } from "@/modules/ads/tracking"
 import { isKnownAdId } from "@/config/ad-tracking"
+import { AD_SPACE_ID } from "@/config/ad-sets"
 
 // A real feed creative id and a real sidebar set key (the two live placements).
 const FEED_AD = "ad-meeticulous-slots"
@@ -18,6 +19,7 @@ describe("isKnownAdId (whitelist derived from the ad configs)", () => {
   it("accepts real feed creatives and sidebar set keys", () => {
     expect(isKnownAdId(FEED_AD)).toBe(true)
     expect(isKnownAdId(SIDEBAR_AD)).toBe(true)
+    expect(isKnownAdId(AD_SPACE_ID)).toBe(true)
   })
   it("rejects forged / unknown ids", () => {
     expect(isKnownAdId("ad-evil")).toBe(false)
