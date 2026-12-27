@@ -43,8 +43,8 @@ export function InaugurationClient({ initialWall }: { initialWall: Wall }) {
         <p className="flex items-center justify-center gap-2 font-heading text-lg font-extrabold text-charcoal-800">
           <LogoMark className="h-8 w-8" /> NNAWCA
         </p>
-        <h1 aria-live="polite" className="mx-auto mt-5 text-balance text-center text-4xl leading-[1.1] text-charcoal-800 lg:text-[3.25rem]">
-          {mine ? "You inaugurated nnawca.org." : cut ? "It is open. Now sign the stone." : <>Today&rsquo;s chief guest is you.</>}
+        <h1 aria-live="polite" className="mx-auto mt-5 max-w-80 text-balance text-center text-4xl leading-[1.1] text-charcoal-800 sm:max-w-none lg:text-[3.25rem]">
+          {mine ? "You inaugurated nnawca.org." : cut ? "It is open. Now sign the stone." : "The chief guest is you."}
         </h1>
 
         <div data-stone className={`${css.granite} relative mt-8 rounded-[5px] px-5 pb-10 pt-10 text-[#f0c75e] sm:mt-10 sm:px-14 sm:pb-14 sm:pt-14`}>
