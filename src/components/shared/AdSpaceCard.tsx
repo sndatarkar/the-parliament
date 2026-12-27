@@ -7,19 +7,26 @@ import { useAdImpression, trackAdClick } from "@/lib/ad-beacon"
 
 const MAILTO = `mailto:admin@nnawca.org?subject=${encodeURIComponent("Advertise in the NNAWCA sidebar")}`
 
-/** Shown in every sidebar ad slot while the space is for sale (SIDEBAR_FOR_SALE). */
-export function AdSpaceCard() {
+/**
+ * Shown in every sidebar ad slot while the space is for sale (SIDEBAR_FOR_SALE).
+ * It keeps the size of the ad it stands in for: `ratio` is the image's width / height.
+ * Without it the card is about as tall as a house-product card.
+ */
+export function AdSpaceCard({ ratio }: { ratio?: number }) {
   const ref = useAdImpression<HTMLDivElement>(AD_SPACE_ID, "sidebar")
 
   return (
     <div
       ref={ref}
-      className="flex min-h-[420px] flex-col items-center justify-center rounded-[5px] border-2 border-dashed border-brand bg-white p-6 text-center"
+      style={{ aspectRatio: ratio }}
+      className="flex min-h-[280px] flex-col items-center justify-center rounded-[5px] border-2 border-dashed border-brand bg-white p-5 text-center"
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-[6px] bg-brand-50 text-brand">
-        <Megaphone aria-hidden className="h-7 w-7" />
-      </span>
-      <p className="mt-5 font-heading text-balance text-2xl font-extrabold leading-tight text-gray-900">This ad space is for sale</p>
+      {ratio && (
+        <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-[6px] bg-brand-50 text-brand">
+          <Megaphone aria-hidden className="h-7 w-7" />
+        </span>
+      )}
+      <p className="font-heading text-balance text-2xl font-extrabold leading-tight text-gray-900">This ad space is for sale</p>
       <p className="mt-3 text-sm leading-relaxed text-gray-600">
         Show your business to JNV Nagpur alumni, right here.
       </p>
