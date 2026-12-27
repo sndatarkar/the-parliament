@@ -1,0 +1,12 @@
+/* Black Galaxy granite: near-black with small bronze flecks. */
+.granite {
+  background-color: #17161a;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .62 0 0 0 0 .36 14 0 0 0 -10.2'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)' opacity='.38'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #2c2b31, #151417 35%, #1b1a1f 75%, #252429);
+  box-shadow: inset 0 2px 0 #55535c, inset 0 -3px 0 #08080a, inset 2px 0 0 #35343a, inset -2px 0 0 #0d0d0f, 0 22px 40px -18px rgb(0 45 75 / .55);
+}
+.engraved { text-shadow: 0 1px 0 rgb(255 255 255 / .16), 0 -1px 1px rgb(0 0 0 / .9); }
+.carve { animation: carve 1.1s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes carve { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+@media (prefers-reduced-motion: reduce) { .carve { animation: none; } }
