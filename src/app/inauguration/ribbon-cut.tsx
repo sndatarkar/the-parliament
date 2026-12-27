@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react"
 import { Scissors } from "lucide-react"
 import { HOUSE_COLORS } from "./house-confetti"
 
-const RIBBON_Y = 132
+const RIBBON_Y = 150
 const STRIPE = 9 // px per house colour
 const LINKS = 30
-const BOW_AT = 13 // the bow sits in the middle...
+const BOW_AT = 15 // the bow sits in the middle...
 const CUT_AT = 19 // ...and the scissors cut just beside it, so it swings away on its half
 const CLOSE_MS = 620 // scissors slide in and snap shut
 const LEAVE_MS = 1500 // after the snip: let go of the walls
@@ -23,7 +23,6 @@ export function RibbonCut({ onSnip, onDone }: { onSnip: () => void; onDone: () =
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const startedAt = useRef<number | null>(null)
   const [started, setStarted] = useState(false)
-  const [open, setOpen] = useState(false)
   const callbacks = useRef({ onSnip, onDone })
 
   useEffect(() => { callbacks.current = { onSnip, onDone } }, [onSnip, onDone])
@@ -45,12 +44,9 @@ export function RibbonCut({ onSnip, onDone }: { onSnip: () => void; onDone: () =
       const y = RIBBON_Y + Math.sin((i / LINKS) * Math.PI) * 10
       return { x, y, px: x, py: y }
     })
-    const bow = {
-      tails: HOUSE_COLORS.map((c, i) => ({ c, turn: ((50 - i * 20) * Math.PI) / 180 })),
-      tail: new Path2D("M-5 2h10l3 50-8-6-8 6z"),
-      left: new Path2D("M0 0C-22-34-58-34-56-3S-20 26 0 0z"),
-      right: new Path2D("M0 0C22-34 58-34 56-3S20 26 0 0z"),
-    }
+    const stone = canvas.closest("[data-stone]")?.getBoundingClientRect()
+    const bowSize = W < 700 ? 0.95 : 1.2
+    const loop = new Path2D("M0 0C-20-46-92-52-90-6S-26 34 0 0z")
 
     let snipped = false
     let time = 0
@@ -117,35 +113,96 @@ export function RibbonCut({ onSnip, onDone }: { onSnip: () => void; onDone: () =
         c.fillStyle = color
         band(-half + s * STRIPE, -half + (s + 1) * STRIPE + (s < HOUSE_COLORS.length - 1 ? 0.6 : 0), from, to)
       })
-      // Satin: folds catch the light where the cloth bends.
-      for (let i = from; i < to; i++) {
+      // Satin: folds catch the light where the cloth bends, and the lower edge turns away from it.
+      const first = dots[from].x, last = dots[to].x
+      const satin = c.createLinearGradient(first, 0, last === first ? first + 1 : last, 0)
+      for (let i = from; i <= to; i++) {
         const shine = Math.sin(i * 0.42 + dots[i].y * 0.02 + time * 1.3)
-        c.fillStyle = `rgba(255,255,255,${(0.11 + shine * 0.11).toFixed(3)})`
-        band(-half, half, i, i + 1)
+        satin.addColorStop((i - from) / (to - from), `rgba(255,255,255,${(0.13 + shine * 0.13).toFixed(3)})`)
       }
+      c.fillStyle = satin
+      band(-half, half, from, to)
+      c.fillStyle = "rgba(255,255,255,0.28)"
+      band(-half, -half + 1.5, from, to)
+      c.fillStyle = "rgba(0,0,0,0.12)"
+      band(half - 5, half, from, to)
     }
 
+    // The ribbon's shadow falls on the stone only, not on the sky either side of it.
+    function drawShadow(from: number, to: number) {
+      if (!stone) return
+      const c = ctx!
+      const left = stone.left - canvas!.getBoundingClientRect().left
+      c.save()
+      c.beginPath()
+      c.rect(left, 0, stone.width, CANVAS_H)
+      c.clip()
+      c.lineJoin = "round"
+      c.strokeStyle = "rgba(0,0,0,0.22)"
+      for (const [drop, width] of [[16, 60], [12, 54]]) {
+        c.lineWidth = width
+        c.beginPath()
+        for (let i = from; i <= to; i++) c.lineTo(dots[i].x, dots[i].y + drop)
+        c.stroke()
+      }
+      c.restore()
+    }
+
+    // Tied from the same cloth: three house colours in the left loop and tail, three in the right.
     function drawBow() {
       const c = ctx!
       const a = dots[BOW_AT - 1], b = dots[BOW_AT + 1], d = dots[BOW_AT]
       c.save()
       c.translate(d.x, d.y)
       c.rotate(Math.atan2(b.y - a.y, b.x - a.x))
-      for (const t of bow.tails) {
+      for (const side of [1, -1]) {
+        const colors = side === 1 ? HOUSE_COLORS.slice(0, 3) : HOUSE_COLORS.slice(3).reverse()
         c.save()
-        c.rotate(t.turn)
-        c.fillStyle = t.c
-        c.fill(bow.tail)
+        c.scale(side * bowSize, bowSize)
+        const mix = (from: number, to: number, f: number) => from + (to - from) * f
+        const end = (f: number) => [mix(-52, -16, f), mix(80, 92, f) - (1 - Math.abs(2 * f - 1)) * 15] as const
+        colors.forEach((color, k) => {
+          const f = k / 3, g = (k + 1) / 3
+          c.fillStyle = color
+          c.beginPath()
+          c.moveTo(mix(-8, 6, f), 4)
+          c.quadraticCurveTo(mix(-18, 2, f), 38, ...end(f))
+          c.lineTo(...end((f + g) / 2))
+          c.lineTo(...end(g))
+          c.quadraticCurveTo(mix(-18, 2, g), 38, mix(-8, 6, g), 4)
+          c.fill()
+        })
+        colors.forEach((color, k) => {
+          c.save()
+          c.scale(1 - k * 0.2, 1 - k * 0.24)
+          c.fillStyle = color
+          c.fill(loop)
+          c.restore()
+        })
+        // The hollow of the loop, then the crease where it gathers into the knot.
+        c.save()
+        c.scale(0.42, 0.3)
+        c.fillStyle = "rgba(60,10,20,0.45)"
+        c.fill(loop)
+        c.restore()
+        const gather = c.createLinearGradient(-34, 0, 0, 0)
+        gather.addColorStop(0, "rgba(0,0,0,0)")
+        gather.addColorStop(1, "rgba(0,0,0,0.35)")
+        c.fillStyle = gather
+        c.fill(loop)
         c.restore()
       }
-      c.fillStyle = "#e8503a"
-      c.fill(bow.left)
-      c.fillStyle = "#e75480"
-      c.fill(bow.right)
-      c.fillStyle = "#ffe135"
-      c.beginPath()
-      c.arc(0, 0, 11, 0, Math.PI * 2)
-      c.fill()
+      c.scale(bowSize, bowSize)
+      HOUSE_COLORS.forEach((color, k) => {
+        c.fillStyle = color
+        c.fillRect(-11, -15 + k * 5, 22, 5.4)
+      })
+      const round = c.createLinearGradient(-11, 0, 11, 0)
+      round.addColorStop(0, "rgba(0,0,0,0.3)")
+      round.addColorStop(0.4, "rgba(255,255,255,0.3)")
+      round.addColorStop(1, "rgba(0,0,0,0.3)")
+      c.fillStyle = round
+      c.fillRect(-11, -15, 22, 30.4)
       c.restore()
     }
 
@@ -199,7 +256,6 @@ export function RibbonCut({ onSnip, onDone }: { onSnip: () => void; onDone: () =
         snipped = true
         // The cloth was under tension: both new ends jump back.
         for (const [i, kick] of [[CUT_AT, -3], [CUT_AT + 1, 3]] as const) { dots[i].px -= kick; dots[i].py += 2 }
-        setOpen(true)
         callbacks.current.onSnip()
       }
       if (!finished && since >= 0 && (calm ? since > 400 : sinceSnip > DONE_MS)) {
@@ -217,6 +273,7 @@ export function RibbonCut({ onSnip, onDone }: { onSnip: () => void; onDone: () =
 
       c.clearRect(0, 0, W, CANVAS_H)
       if (!(calm && snipped)) {
+        if (snipped) { drawShadow(0, CUT_AT); drawShadow(CUT_AT + 1, LINKS) } else drawShadow(0, LINKS)
         if (snipped) { strip(0, CUT_AT); strip(CUT_AT + 1, LINKS) } else strip(0, LINKS)
         drawBow()
       }
@@ -243,22 +300,17 @@ export function RibbonCut({ onSnip, onDone }: { onSnip: () => void; onDone: () =
   }
 
   return (
-    <section className="mt-8 text-center">
-      <h1 className="text-4xl leading-tight text-charcoal-800">Today&rsquo;s chief guest is you.</h1>
-      <div className="relative -mx-5 mt-7 h-56 bg-white" aria-hidden>
-        <p className={`pt-7 font-heading text-4xl font-extrabold text-brand-600 transition-transform duration-500 ease-out ${open ? "translate-y-10 scale-125" : ""}`}>
-          nnawca.org
-        </p>
-        <canvas ref={canvasRef} className="pointer-events-none absolute inset-x-0 top-0 z-10 w-full" style={{ height: CANVAS_H }} />
-      </div>
+    <>
+      {/* Wider than the stone: the ribbon runs from one edge of the screen to the other. */}
+      <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute -top-32 left-1/2 z-10 w-screen -translate-x-1/2" style={{ height: CANVAS_H }} />
       <button
         type="button"
         onClick={cut}
         disabled={started}
-        className={`mt-7 inline-flex w-full items-center justify-center gap-3 rounded-[5px] bg-brand-600 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 sm:w-auto ${started ? "opacity-0" : ""}`}
+        className={`absolute inset-x-0 bottom-0 mx-auto inline-flex w-full max-w-sm items-center justify-center gap-3 rounded-[5px] bg-brand-600 px-6 py-4 text-lg font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 ${started ? "opacity-0" : ""}`}
       >
         <Scissors size={22} aria-hidden /> Cut the ribbon
       </button>
-    </section>
+    </>
   )
 }

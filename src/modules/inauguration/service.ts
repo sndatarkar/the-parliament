@@ -35,19 +35,14 @@ export const stoneNameSchema = z
       .regex(/^\p{L}[\p{L}\p{M}\u200c\u200d .'’&-]*$/u, "Please use letters only"),
   )
 
-const WALL_SIZE = 60
-
+/** Every name, newest first: the exact reverse of listInaugurators, so the numbers on both pages agree. */
 export async function getWall() {
-  const [count, stones] = await Promise.all([
-    prisma.inaugurationStone.count({ where: { hiddenAt: null } }),
-    prisma.inaugurationStone.findMany({
-      where: { hiddenAt: null },
-      orderBy: { createdAt: "desc" },
-      take: WALL_SIZE,
-      select: { id: true, name: true },
-    }),
-  ])
-  return { count, stones }
+  const stones = await prisma.inaugurationStone.findMany({
+    where: { hiddenAt: null },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true, name: true },
+  })
+  return { count: stones.length, stones }
 }
 
 /** Every name on the stone, first signer first. The position is the person's number. */
