@@ -80,7 +80,7 @@ const SUGGESTED_SEARCHES: {
   external?: boolean
 }[] = [
   { label: "NNAWCA Website", href: "/search?q=NNAWCA+Website", icon: Search },
-  { label: "Best Appointment Booking Software", sub: "bookasloth.com", href: "https://bookasloth.com", icon: ShoppingBag, badge: "Ad", external: true },
+  { label: "Best Appointment Booking Software", sub: "meeticulous.com", href: "https://meeticulous.com/?utm_source=nnawca&utm_medium=search&utm_campaign=alumni_sponsor", icon: ShoppingBag, badge: "Ad", external: true },
   { label: "Play Game", href: "/games", icon: Zap },
   { label: "How to Become NNAWCA Member", href: "/membership", icon: Star },
 ]

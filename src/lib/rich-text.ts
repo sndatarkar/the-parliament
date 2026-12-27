@@ -2,25 +2,28 @@
 // the hashtag feed filter, and hashtag extraction. Kept pure so it can be unit-
 // tested and imported into client components without dragging server deps.
 
+import { MENTION_SOURCE } from "@/lib/mention-tokens"
+
 export type RichToken =
   | { type: "text"; value: string }
   | { type: "mention"; value: string }
   | { type: "hashtag"; value: string; tag: string }
   | { type: "url"; value: string }
 
-const TOKEN_RE = /(@\w+|#\w+|https?:\/\/\S+)/g
+const TOKEN_RE = new RegExp(`(${MENTION_SOURCE}|#\\w+|https?:\\/\\/\\S+)`, "gi")
 
 /** Split a post/comment body into ordered plain / @mention / #hashtag / URL runs. */
 export function splitRichText(text: string): RichToken[] {
   return text
     .split(TOKEN_RE)
-    .filter(Boolean)
-    .map((part): RichToken => {
+    .map((part, i): RichToken => {
+      // split() with one capture group puts the matches at odd indexes.
+      if (i % 2 === 0) return { type: "text", value: part }
       if (part.startsWith("@")) return { type: "mention", value: part }
       if (part.startsWith("#")) return { type: "hashtag", value: part, tag: normalizeHashtag(part) }
-      if (/^https?:\/\//.test(part)) return { type: "url", value: part }
-      return { type: "text", value: part }
+      return { type: "url", value: part }
     })
+    .filter((tok) => tok.value)
 }
 
 /** Canonical hashtag form: strip leading '#', lowercase. Matches how

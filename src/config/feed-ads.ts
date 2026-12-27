@@ -1,29 +1,37 @@
 import type { FeedPost } from "@/components/shared/FeedCard"
 
+const MEETICULOUS_MAROON = "#960D32"
+
+/** meeticulous.com with UTMs, so its analytics can tell the three styles apart. */
+function meeticulousHref(style: string): string {
+  return `https://meeticulous.com/?utm_source=nnawca&utm_medium=feed&utm_campaign=alumni_sponsor&utm_content=${style}`
+}
+
 // House ad(s) shown in the feed. Rendered by FeedCard's sponsored branch
 // (Sponsored label + tagline + "Get Quote" → sponsorUrl). ponytail: static
-// config, not a DB/admin surface — one house ad. Add an Ad model only when ads
+// config, not a DB/admin surface. Add an Ad model only when ads
 // need targeting, scheduling, impression counts, or self-serve buyers.
 export const FEED_ADS: FeedPost[] = [
   {
-    id: "ad-bookasloth",
-    name: "Book A Sloth",
+    id: "ad-meeticulous-slots",
+    // `name` tells the three styles apart in the admin ads report; the card shows sponsorName.
+    name: "Meeticulous: slot picker",
     // Facebook-style link ad: sponsorTagline = normal primary text above the
     // thumbnail; headline + content = the card below it; sponsorCta = button.
-    headline: "One booking page for your whole business",
+    headline: "One link with your open slots",
     membership: "premium",
     timestamp: "",
     isSponsored: true,
-    sponsorName: "Book A Sloth",
-    sponsorSubhead: "Get booked and paid",
-    sponsorUrl: "https://www.bookasloth.com",
-    sponsorTagline: "Stop chasing appointments. Let clients book you.",
+    sponsorName: "Meeticulous",
+    sponsorSubhead: "Paid appointment booking",
+    sponsorUrl: meeticulousHref("slots"),
+    sponsorTagline: "Clients pick a time and pay upfront by UPI.",
     content:
-      "Automate scheduling, payments and reminders — built for coaches, consultants, doctors, trainers and photographers.",
-    sponsorCta: "Book A Demo",
-    // Book A Sloth's own OG image (1200×630).
-    image: "https://company-assets.bookasloth.in/images/seo/home-og-1200x630.jpg",
-    avatar: "/bookasloth-icon.png",
+      "Meeticulous confirms the booking, updates your calendar and sends the reminders for you.",
+    sponsorCta: "Get your booking link",
+    sponsorAccent: MEETICULOUS_MAROON,
+    image: "/ads/meeticulous-slots.webp",
+    avatar: "/meeticulous-icon.png",
     borderType: "darkBlue",
     upvotes: 0,
     downvotes: 0,
@@ -57,25 +65,25 @@ export const FEED_ADS: FeedPost[] = [
     shares: 0,
   },
   {
-    id: "ad-hostinger",
-    name: "Hostinger",
-    headline: "Web hosting that just works",
+    id: "ad-meeticulous-connect",
+    // `name` tells the three styles apart in the admin ads report; the card shows sponsorName.
+    name: "Meeticulous: connect, schedule, get paid",
+    // Facebook-style link ad: sponsorTagline = normal primary text above the
+    // thumbnail; headline + content = the card below it; sponsorCta = button.
+    headline: "Your bookings, sorted in one place",
     membership: "premium",
     timestamp: "",
     isSponsored: true,
-    sponsorName: "Hostinger",
-    sponsorSubhead: "Hosting made easy",
-    // Referral backlink (REFERRALCODE=SND1995).
-    sponsorUrl: "https://www.hostinger.com/in/pricing?REFERRALCODE=SND1995",
-    sponsorTagline: "Launching a site or side project? Get hosting for less.",
+    sponsorName: "Meeticulous",
+    sponsorSubhead: "Paid appointment booking",
+    sponsorUrl: meeticulousHref("connect"),
+    sponsorTagline: "Coach, consultant, tutor or trainer? Stop arranging sessions over DMs.",
     content:
-      "Managed hosting with a free domain, SSL and 24/7 support — trusted by millions. Grab the current launch pricing.",
-    sponsorCta: "See Pricing",
-    // Hostinger brand purple for the CTA + verified tick.
-    sponsorAccent: "#673de6",
-    // Self-contained SVG banner (shapes/colours, no photo) in /public.
-    image: "/hostinger-ad.svg",
-    avatar: "/hostinger-icon.png",
+      "Share one booking page. Clients choose a slot, pay and get their reminder. Free to start.",
+    sponsorCta: "Start free",
+    sponsorAccent: MEETICULOUS_MAROON,
+    image: "/ads/meeticulous-connect.webp",
+    avatar: "/meeticulous-icon.png",
     borderType: "darkBlue",
     upvotes: 0,
     downvotes: 0,
@@ -83,25 +91,25 @@ export const FEED_ADS: FeedPost[] = [
     shares: 0,
   },
   {
-    id: "ad-aisensy",
-    name: "AiSensy",
-    headline: "WhatsApp marketing on autopilot",
+    id: "ad-meeticulous-paid",
+    // `name` tells the three styles apart in the admin ads report; the card shows sponsorName.
+    name: "Meeticulous: paid upfront",
+    // Facebook-style link ad: sponsorTagline = normal primary text above the
+    // thumbnail; headline + content = the card below it; sponsorCta = button.
+    headline: "No payment to chase after the call",
     membership: "premium",
     timestamp: "",
     isSponsored: true,
-    sponsorName: "AiSensy",
-    sponsorSubhead: "Official WhatsApp Business API",
-    // Referral backlink.
-    sponsorUrl: "https://wa.aisensy.com/ref/ad4mls",
-    sponsorTagline: "Turn WhatsApp into your #1 sales & support channel.",
+    sponsorName: "Meeticulous",
+    sponsorSubhead: "Paid appointment booking",
+    sponsorUrl: meeticulousHref("paid"),
+    sponsorTagline: "Get paid before the call even starts.",
     content:
-      "Broadcasts, drip campaigns and chatbots on the official WhatsApp Business API — trusted by 40,000+ businesses.",
-    sponsorCta: "Start Free Trial",
-    // WhatsApp green for the CTA + verified tick.
-    sponsorAccent: "#25d366",
-    // Self-contained SVG banner (shapes/colours, no photo) in /public.
-    image: "/aisensy-ad.svg",
-    avatar: "/aisensy-icon.png",
+      "Clients pay by UPI, card or netbanking when they book, so your time is always covered.",
+    sponsorCta: "See how it works",
+    sponsorAccent: MEETICULOUS_MAROON,
+    image: "/ads/meeticulous-paid.webp",
+    avatar: "/meeticulous-icon.png",
     borderType: "darkBlue",
     upvotes: 0,
     downvotes: 0,

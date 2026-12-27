@@ -10,6 +10,7 @@ import type { FeedMembership } from "@/components/shared/feed-card/types"
 import EmojiPicker from "@/components/shared/EmojiPicker"
 import { useFollow } from "@/components/shared/follow-store"
 import MentionInput from "./mention-input"
+import { splitRichText } from "@/lib/rich-text"
 
 function ComposerTools({
   onEmoji,
@@ -168,21 +169,20 @@ function makeView(
 
 // Render @mentions as profile links, #tags + URLs as accents.
 function Body({ text }: { text: string }) {
-  const parts = text.split(/(@\w+|#\w+|https?:\/\/\S+)/g)
   return (
     <p className="text-sm text-gray-700 whitespace-pre-line">
-      {parts.map((part, i) => {
-        if (part.startsWith("@")) {
+      {splitRichText(text).map(({ type, value: part }, i) => {
+        if (type === "mention") {
           return (
             <Link key={i} href={`/${part.slice(1)}`} className="font-medium text-brand hover:underline">
               {part}
             </Link>
           )
         }
-        if (part.startsWith("#")) {
+        if (type === "hashtag") {
           return <span key={i} className="font-medium text-brand">{part}</span>
         }
-        if (part.startsWith("http")) {
+        if (type === "url") {
           return (
             <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
               {part}

@@ -15,6 +15,14 @@ describe("tokenizeBody", () => {
     expect(toks.every((t) => t.type !== "mention")).toBe(true)
   })
 
+  it("keeps hyphens in the handle and drops the full stop after it", () => {
+    expect(tokenizeBody("thanks @meera-joshi.")).toEqual([
+      { type: "text", value: "thanks " },
+      { type: "mention", handle: "meera-joshi", value: "@meera-joshi" },
+      { type: "text", value: "." },
+    ])
+  })
+
   it("links bare URLs", () => {
     const toks = tokenizeBody("see https://nnawca.org/download now")
     expect(toks).toContainEqual({ type: "url", value: "https://nnawca.org/download" })

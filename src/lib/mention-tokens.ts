@@ -8,7 +8,15 @@ export type BodyToken =
   | { type: "mention"; handle: string; value: string }
   | { type: "url"; value: string }
 
-const SPLIT_RE = /((?<![a-z0-9._-])@[a-z0-9][a-z0-9._-]{1,59}|https?:\/\/\S+)/gi
+/**
+ * The one definition of an @mention, shared by every renderer and by the server
+ * code that notifies people. Usernames are hyphenated slugs ("meera-joshi"),
+ * so \w is not enough. The last character can't be . or -, which leaves a
+ * sentence's full stop outside the link. Use with the "i" flag.
+ */
+export const MENTION_SOURCE = "(?<![a-z0-9._-])@[a-z0-9](?:[a-z0-9._-]{0,58}[a-z0-9_])"
+
+const SPLIT_RE = new RegExp(`(${MENTION_SOURCE}|https?:\\/\\/\\S+)`, "gi")
 
 export function tokenizeBody(text: string): BodyToken[] {
   const out: BodyToken[] = []
