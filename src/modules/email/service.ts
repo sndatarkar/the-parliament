@@ -104,10 +104,13 @@ export function buildMailPayload(m: {
     html: m.html,
     headers:
       m.category !== "transactional"
-        ? {
-            "List-Unsubscribe": `<mailto:admin@nnawca.org?subject=unsubscribe-${m.category}>, <${process.env.AUTH_URL || ""}/api/email/unsubscribe?token=${m.unsubscribeToken ?? ""}>`,
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-          }
+        ? m.unsubscribeToken
+          ? {
+              "List-Unsubscribe": `<mailto:admin@nnawca.org?subject=unsubscribe-${m.category}>, <${process.env.AUTH_URL || ""}/api/email/unsubscribe?token=${m.unsubscribeToken}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            }
+          : // No token, no one-click promise: a link that fails counts against us in spam filters.
+            { "List-Unsubscribe": `<mailto:admin@nnawca.org?subject=unsubscribe-${m.category}>` }
         : undefined,
   }
 }
@@ -420,7 +423,7 @@ function defaultPreferences(): PreferenceFlags {
   }
 }
 
-function insideQuietHours(now: Date = new Date()): boolean {
+export function insideQuietHours(now: Date = new Date()): boolean {
   const istHour = (now.getUTCHours() + 5 + (now.getUTCMinutes() + 30 >= 60 ? 1 : 0)) % 24
   return istHour >= 22 || istHour < 7
 }
