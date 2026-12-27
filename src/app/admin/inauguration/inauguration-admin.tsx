@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Button, EmptyState, PageHeader, SectionHeader } from "../admin-ui"
 import { hideStoneAction, setInaugurationAction } from "./actions"
+import { InviteMembers } from "./invite-members"
 
 type Props = {
   open: boolean
@@ -88,6 +89,8 @@ export function InaugurationAdmin({ open, openAt, wall }: Props) {
           </div>
         )}
       </section>
+
+      <InviteMembers open={open} />
 
       <section className="mt-6 rounded-[5px] border border-gray-200 bg-white p-4">
         <SectionHeader

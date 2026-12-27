@@ -24,6 +24,12 @@ describe("buildMailPayload", () => {
     expect(h?.["List-Unsubscribe"]).toContain("https://nnawca.org/api/email/unsubscribe")
   })
 
+  it("does not promise one-click unsubscribe without a token", () => {
+    const h = buildMailPayload({ ...base, category: "digest" }).headers
+    expect(h?.["List-Unsubscribe-Post"]).toBeUndefined()
+    expect(h?.["List-Unsubscribe"]).toBe("<mailto:admin@nnawca.org?subject=unsubscribe-digest>")
+  })
+
   it("carries subject/text/html through unchanged", () => {
     const p = buildMailPayload({ ...base, category: "reminder" })
     expect(p.subject).toBe("Hi")

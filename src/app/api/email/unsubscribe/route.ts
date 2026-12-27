@@ -10,6 +10,9 @@ export async function GET(req: NextRequest) {
   return NextResponse.redirect(new URL("/settings/email?unsubscribed=" + result.category, req.url))
 }
 
+// Gmail and other mail apps call this from their own unsubscribe button. They need a
+// plain 200, not a redirect (RFC 8058).
 export async function POST(req: NextRequest) {
-  return GET(req)
+  const res = await GET(req)
+  return res.status >= 400 ? res : NextResponse.json({ ok: true })
 }
