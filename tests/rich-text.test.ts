@@ -49,6 +49,26 @@ describe("splitRichText", () => {
     expect(toks.map((t) => t.type)).toEqual(["mention", "text", "url", "text", "hashtag"])
   })
 
+  it("keeps the whole hyphenated username in the mention", () => {
+    // Usernames are hyphenated slugs; the welcome post linked "@meera" and left "-joshi" as text.
+    expect(splitRichText("Namaste @meera-joshi, and welcome")).toEqual([
+      { type: "text", value: "Namaste " },
+      { type: "mention", value: "@meera-joshi" },
+      { type: "text", value: ", and welcome" },
+    ])
+    expect(splitRichText("@ravi-kumar-patil just walked in")[0]).toEqual({ type: "mention", value: "@ravi-kumar-patil" })
+  })
+
+  it("leaves sentence punctuation, emails and a bare @ out of mentions", () => {
+    expect(splitRichText("Thanks @asha-rao.")).toEqual([
+      { type: "text", value: "Thanks " },
+      { type: "mention", value: "@asha-rao" },
+      { type: "text", value: "." },
+    ])
+    expect(splitRichText("mail me@site.com").every((t) => t.type === "text")).toBe(true)
+    expect(splitRichText("@ 5pm today")).toEqual([{ type: "text", value: "@ 5pm today" }])
+  })
+
   it("empty string yields no tokens", () => {
     expect(splitRichText("")).toEqual([])
   })

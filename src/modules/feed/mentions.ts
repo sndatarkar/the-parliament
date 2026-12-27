@@ -1,18 +1,19 @@
 import { prisma } from "@/lib/prisma"
 import { sendNotification } from "@/modules/notifications/service"
 import { blockedIdsFor } from "@/modules/connections/blocks"
+import { MENTION_SOURCE } from "@/lib/mention-tokens"
 
 // Usernames are lowercase slugs (see generateUsername). Match @handle tokens in
 // post/comment bodies. Deduped, lowercased, capped so a body stuffed with @s
 // can't fan out unbounded. The lookbehind skips @ preceded by a word char so
 // email addresses (foo@bar.com) don't register as mentions.
-const MENTION_RE = /(?<![a-z0-9._-])@([a-z0-9][a-z0-9._-]{1,59})/gi
+const MENTION_RE = new RegExp(MENTION_SOURCE, "gi")
 
 export function extractMentionHandles(body: string | null | undefined, max = 20): string[] {
   if (!body) return []
   const seen = new Set<string>()
   for (const m of body.matchAll(MENTION_RE)) {
-    seen.add(m[1].toLowerCase())
+    seen.add(m[0].slice(1).toLowerCase())
     if (seen.size >= max) break
   }
   return [...seen]
