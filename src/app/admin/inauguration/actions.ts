@@ -4,7 +4,9 @@ import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { requirePermission } from "@/lib/gate"
 import { enforceAdminRateLimit } from "@/modules/admin/rate-limit"
-import { getInviteStatus, sendInviteBatch, sendInviteTest } from "@/modules/inauguration/invite"
+import {
+  addDeadAddresses, getInviteStatus, listDeadAddresses, removeDeadAddress, sendInviteBatch, sendInviteTest,
+} from "@/modules/inauguration/invite"
 import { hideStone, setOpenAt } from "@/modules/inauguration/service"
 
 const modeSchema = z.discriminatedUnion("mode", [
@@ -40,8 +42,25 @@ export async function sendInviteTestAction() {
   return { ok: await sendInviteTest({ id: admin.id, email: admin.email }), email: admin.email }
 }
 
-export async function sendInviteBatchAction(after: string | null) {
+export async function sendInviteBatchAction(run: string | null) {
   const admin = await requirePermission("announcements:send")
   await enforceAdminRateLimit(admin.id, "inauguration-invite", 60, 60)
-  return sendInviteBatch(admin.id, z.string().uuid().nullable().parse(after))
+  return sendInviteBatch(admin.id, z.iso.datetime().nullable().parse(run))
+}
+
+export async function listDeadAddressesAction() {
+  await requirePermission("announcements:send")
+  return listDeadAddresses()
+}
+
+export async function addDeadAddressesAction(text: string) {
+  const admin = await requirePermission("announcements:send")
+  await enforceAdminRateLimit(admin.id, "dead-addresses", 30, 60)
+  return addDeadAddresses(admin.id, z.string().max(200_000).parse(text))
+}
+
+export async function removeDeadAddressAction(emailAddress: string) {
+  const admin = await requirePermission("announcements:send")
+  await enforceAdminRateLimit(admin.id, "dead-addresses", 30, 60)
+  await removeDeadAddress(admin.id, z.string().max(254).parse(emailAddress))
 }
