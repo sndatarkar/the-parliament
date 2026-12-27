@@ -10,7 +10,7 @@ import {
 import { isKnownAdId } from "@/config/ad-tracking"
 
 // A real feed creative id and a real sidebar set key (the two live placements).
-const FEED_AD = "ad-bookasloth"
+const FEED_AD = "ad-meeticulous-slots"
 const SIDEBAR_AD = "seoAi"
 const NOW = new Date("2026-09-10T15:30:00.000Z")
 

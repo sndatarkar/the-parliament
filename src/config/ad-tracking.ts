@@ -29,7 +29,7 @@ export const AD_DELIVERY_FLOOR_PER_YEAR = 10_000
 /** Known creative / ad-set ids. The beacon endpoint is effectively public (any
  *  signed-in member can POST to it), so a forged `adId` must not be able to spam
  *  the table — we accept only ids that map to a real creative. `feed` ads are keyed
- *  by FEED_ADS[].id ("ad-bookasloth", …); `sidebar` by AdSetKey ("seoAi", …). As
+ *  by FEED_ADS[].id ("ad-meeticulous-slots", …); `sidebar` by AdSetKey ("seoAi", …). As
  *  new placements gain real creatives, register their ids here. */
 export function knownAdIds(): Set<string> {
   const ids = new Set<string>()
@@ -72,7 +72,7 @@ export function adCatalog(): AdCatalogEntry[] {
   const feed: AdCatalogEntry[] = FEED_ADS.map((a) => ({
     adId: a.id,
     placement: "feed",
-    name: a.sponsorName ?? a.name ?? a.id,
+    name: a.name,
     href: a.sponsorUrl ?? "",
   }))
   const sidebar: AdCatalogEntry[] = Object.keys(AD_SETS).map((key) => ({

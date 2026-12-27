@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { describe, it, expect } from "vitest"
 import type { FeedPost } from "@/components/shared/FeedCard"
 import {
@@ -153,10 +154,19 @@ describe("FEED_ADS pool", () => {
   it("AD_GAP is 5", () => {
     expect(AD_GAP).toBe(5)
   })
-  it("ships the AiSensy ad with its referral backlink", () => {
-    const aisensy = FEED_ADS.find((a) => a.id === "ad-aisensy")
-    expect(aisensy?.sponsorUrl).toBe("https://wa.aisensy.com/ref/ad4mls")
-    expect(aisensy?.isSponsored).toBe(true)
+  it("runs three Meeticulous styles next to NNAWCA's own ad", () => {
+    const meeticulous = FEED_ADS.filter((a) => a.sponsorName === "Meeticulous")
+    expect(meeticulous).toHaveLength(3)
+    for (const a of meeticulous) expect(new URL(a.sponsorUrl!).hostname).toBe("meeticulous.com")
+    expect(new Set(meeticulous.map((a) => a.image)).size).toBe(3)
+    expect(FEED_ADS.filter((a) => a.sponsorName !== "Meeticulous").map((a) => a.id)).toEqual(["ad-nnawca-advertise"])
+  })
+  it("every local ad image and avatar exists in public/", () => {
+    for (const a of FEED_ADS) {
+      for (const src of [a.image, a.avatar]) {
+        if (src?.startsWith("/")) expect(existsSync(`public${src}`), src).toBe(true)
+      }
+    }
   })
   it("every ad has a unique id, a CTA url, and a sponsored flag", () => {
     const ids = FEED_ADS.map((a) => a.id)
