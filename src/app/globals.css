@@ -223,7 +223,7 @@ h1, h2 {
   50%  { transform: rotateX(90deg); }
   100% { transform: rotateX(0deg); }
 }
-.alfazy-flip { animation: alfazy-flip 0.5s ease forwards; backface-visibility: hidden; }
+.alfazy-flip { animation: alfazy-flip 0.35s ease forwards; backface-visibility: hidden; }
 
 /* Letter entry pop when a tile is filled. */
 @keyframes alfazy-pop {

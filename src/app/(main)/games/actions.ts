@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { requireUser } from "@/modules/auth/session";
 import { prisma } from "@/lib/prisma";
 import { type GameKey, gameByKey, launchDate, canViewArchive } from "@/config/games";
@@ -92,7 +93,8 @@ export async function checkGuessAction(
   if (!engine.isValidGuess(g)) return { valid: false, result: null };
   const answer = await engine.getAnswer(target.puzzleNo);
   const result = engine.evaluate(g, answer);
-  await emitGameEvent(user.id, k, "guess_submitted", { puzzleNo: target.puzzleNo, guessIndex, valid: true });
+  // The player is watching the tiles flip: answer first, record the event afterwards.
+  after(() => emitGameEvent(user.id, k, "guess_submitted", { puzzleNo: target.puzzleNo, guessIndex, valid: true }));
   return { valid: true, result };
 }
 

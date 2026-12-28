@@ -1,12 +1,10 @@
 /**
  * Alfazy core — Wordle rules + scoring. Pure functions are DB-free (tested
- * directly); getDailyWord() is the thin DB wrapper over the AlfazyWord dictionary.
+ * directly); wordForPuzzleNo() is the thin DB wrapper over the AlfazyWord dictionary.
  */
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { launchDate } from "@/config/games";
-import { puzzleNumber } from "./periods";
 
 export const WORD_LEN = 5;
 export const MAX_GUESSES = 6;
@@ -88,35 +86,18 @@ export function gradeGame(guesses: string[], answer: string): PlayResult {
   return { solved, guessesUsed: used, score: scorePlay(solved, used) };
 }
 
-export interface DailyPuzzle {
-  puzzleNo: number;
-  word: string;
-}
-
-/** The answer word for a given 1-based puzzle number, read from the DB dictionary. */
-export async function wordForPuzzleNo(puzzleNo: number): Promise<string> {
-  const count = await prisma.alfazyWord.count({ where: { isActive: true } });
-  const idx = pickIndex(puzzleNo, count);
-  const row = await prisma.alfazyWord.findFirst({ where: { isActive: true, idx } });
-  if (!row) throw new Error(`no active word at idx ${idx}`);
-  return row.word.toUpperCase();
-}
-
-/** Today's (or a given date's) puzzle: word read from the DB dictionary. */
-async function fetchDailyPuzzle(date: Date): Promise<DailyPuzzle> {
-  const puzzleNo = puzzleNumber(date, launchDate("alfazy"));
-  return { puzzleNo, word: await wordForPuzzleNo(puzzleNo) };
-}
-
-// Cached for the whole day — puzzle number is the cache key, so the DB is hit
-// once per day instead of once per guess.
-const getDailyPuzzleCached = unstable_cache(
-  (puzzleNo: number) => fetchDailyPuzzle(new Date()),
-  ["alfazy-daily-puzzle"],
+/**
+ * The answer word for a given 1-based puzzle number, read from the DB dictionary.
+ * Cached per puzzle, so a guess doesn't wait on two queries.
+ */
+export const wordForPuzzleNo = unstable_cache(
+  async (puzzleNo: number): Promise<string> => {
+    const count = await prisma.alfazyWord.count({ where: { isActive: true } });
+    const idx = pickIndex(puzzleNo, count);
+    const row = await prisma.alfazyWord.findFirst({ where: { isActive: true, idx } });
+    if (!row) throw new Error(`no active word at idx ${idx}`);
+    return row.word.toUpperCase();
+  },
+  ["alfazy-word"],
   { revalidate: 3600 },
 );
-
-export async function getDailyPuzzle(date: Date = new Date()): Promise<DailyPuzzle> {
-  const pn = puzzleNumber(date, launchDate("alfazy"));
-  return getDailyPuzzleCached(pn);
-}

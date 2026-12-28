@@ -9,6 +9,7 @@ import { buildShareText, gameShareUrl, gameHashtag } from "@/lib/games/share";
 import { getAccentHex, getPalette } from "@/config/game-themes";
 import type { Poster } from "@/lib/games/poster";
 import type { GameKey } from "@/config/games";
+import { isValidHitAndBlow } from "@/lib/games/guess-rules";
 import {
   checkGuessAction,
   submitResultAction,
@@ -29,6 +30,7 @@ export interface HitAndBlowBoardProps {
 }
 
 type Row = { digits: string; hits: number; blows: number };
+const INVALID_CODE = "Not a valid code — 4 different digits, never starting with 0.";
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
 export default function HitAndBlowBoard({
@@ -45,6 +47,8 @@ export default function HitAndBlowBoard({
   const shortUrl = typeof window !== "undefined" ? gameShareUrl(window.location.origin, code) : "";
   const [rows, setRows] = useState<Row[]>([]);
   const [current, setCurrent] = useState("");
+  // A guess joins the list, flipping, on Enter; its hits and blows land when graded.
+  const [pending, setPending] = useState<string | null>(null);
   // Start playable on first paint — see GameBoard for the rationale.
   const [status, setStatus] = useState<"loading" | "playing" | "won" | "lost" | "done">("playing");
   const [result, setResult] = useState<{ score: number; guessesUsed: number } | null>(null);
@@ -64,14 +68,15 @@ export default function HitAndBlowBoard({
   const finish = useCallback(
     async (allGuesses: string[], won: boolean) => {
       setBusy(true);
+      if (won) {
+        // Celebrate as the winning colours land, not after the score has saved.
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 4000);
+      }
       try {
         const r = await submitResultAction(gameKey, allGuesses, puzzleNo);
         setResult({ score: r.score, guessesUsed: r.guessesUsed });
         setStatus(won ? "won" : "lost");
-        if (won) {
-          setShowConfetti(true);
-          setTimeout(() => setShowConfetti(false), 4000);
-        }
       } catch {
         setError("Could not save your game. Try again.");
       } finally {
@@ -83,25 +88,34 @@ export default function HitAndBlowBoard({
 
   const submit = useCallback(async () => {
     if (busy || status !== "playing" || current.length !== length) return;
+    if (!isValidHitAndBlow(current)) {
+      setError(INVALID_CODE);
+      setShake((k) => k + 1);
+      return;
+    }
     setBusy(true);
     setError(null);
+    setPending(current);
+    setCurrent("");
     try {
       const { valid, result: graded } = await checkGuessAction(gameKey, current, rows.length, puzzleNo);
       if (!valid || !graded || graded.kind !== "count") {
-        setError("Not a valid code — 4 different digits, never starting with 0.");
+        setError(INVALID_CODE);
+        setCurrent(current);
         setShake((k) => k + 1);
-        setBusy(false);
         return;
       }
       const next = [...rows, { digits: current, hits: graded.hits, blows: graded.blows }];
       setRows(next);
-      setCurrent("");
+      setPending(null);
       const allGuesses = next.map((r) => r.digits);
       if (graded.solved) await finish(allGuesses, true);
       else if (next.length >= maxGuesses) await finish(allGuesses, false);
     } catch {
       setError("Something went wrong. Try again.");
+      setCurrent(current);
     } finally {
+      setPending(null);
       setBusy(false);
     }
   }, [busy, status, current, rows, length, maxGuesses, gameKey, puzzleNo, finish]);
@@ -128,7 +142,8 @@ export default function HitAndBlowBoard({
   }, [onKey]);
 
   const gameOver = status === "won" || status === "lost";
-  const triesLeft = maxGuesses - rows.length;
+  const shown: (Row | { digits: string; hits?: undefined; blows?: undefined })[] = pending ? [...rows, { digits: pending }] : rows;
+  const triesLeft = maxGuesses - shown.length;
 
   return (
     <div className="mx-auto max-w-md">
@@ -159,20 +174,20 @@ export default function HitAndBlowBoard({
       ) : (
         <>
           {/* Past guesses */}
-          {rows.length > 0 && (
+          {shown.length > 0 && (
             <div className="mb-4 space-y-1.5">
-              {rows.map((r, i) => (
+              {shown.map((r, i) => (
                 <div key={i} className="flex items-center justify-between rounded-[5px] border border-gray-200 bg-white px-3 py-2">
                   <span className="flex gap-1.5">
                     {r.digits.split("").map((d, j) => (
-                      <span key={j} className="flex h-8 w-8 items-center justify-center rounded-[3px] bg-gray-100 text-[16px] font-bold text-gray-900">
+                      <span key={j} style={{ animationDelay: `${j * 0.05}s` }} className="alfazy-flip flex h-8 w-8 items-center justify-center rounded-[3px] bg-gray-100 text-[16px] font-bold text-gray-900">
                         {d}
                       </span>
                     ))}
                   </span>
                   <span className="flex items-center gap-3 text-[15px] font-bold">
-                    <span className="flex items-center gap-1 text-emerald-600"><Target className="h-4 w-4" /> {r.hits}</span>
-                    <span className="flex items-center gap-1 text-amber-500"><Wind className="h-4 w-4" /> {r.blows}</span>
+                    <span className="flex items-center gap-1 text-emerald-600"><Target className="h-4 w-4" /> {r.hits ?? "–"}</span>
+                    <span className="flex items-center gap-1 text-amber-500"><Wind className="h-4 w-4" /> {r.blows ?? "–"}</span>
                   </span>
                 </div>
               ))}

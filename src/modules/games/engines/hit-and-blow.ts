@@ -9,9 +9,11 @@
  */
 
 import { seededShuffle } from "@/lib/games/rng";
+import { CODE_LEN, isValidHitAndBlow } from "@/lib/games/guess-rules";
 import { type GameEngine, type GuessResult } from "./types";
 
-export const CODE_LEN = 4;
+export { CODE_LEN, isValidHitAndBlow };
+
 export const HB_MAX_GUESSES = 9;
 const SEED = 0x7e42d05b;
 
@@ -49,12 +51,6 @@ export function scoreGuess(guess: string, secret: string): { hits: number; blows
     if (secret.includes(guess[i])) common++;
   }
   return { hits, blows: common - hits };
-}
-
-export function isValidHitAndBlow(guess: string): boolean {
-  if (!/^[0-9]{4}$/.test(guess)) return false;
-  if (guess[0] === "0") return false;
-  return new Set(guess).size === CODE_LEN; // distinct digits
 }
 
 /** solved → 100 + (9 - guesses)*10 (1 guess = 180 … 9 = 100); failed → 20. */

@@ -2,7 +2,7 @@
  * Alfazy dictionary source list (curated common 5-letter words).
  *
  * This array is NOT read at runtime — the live daily word comes from the
- * `alfazy_words` DB table (see getDailyPuzzle). It exists only to GENERATE the
+ * `alfazy_words` DB table (see wordForPuzzleNo). It exists only to GENERATE the
  * seed SQL / seed script deterministically. Order here = the `idx` sequence, so
  * appending new words is safe (existing puzzle numbers keep their word); do not
  * reorder or remove entries or past puzzles/leaderboards shift.

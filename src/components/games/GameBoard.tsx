@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Delete, CornerDownLeft, Trophy, Target, Wind } from "lucide-react";
 import WinBurst from "@/components/games/WinBurst";
@@ -13,6 +13,7 @@ import {
 } from "@/app/(main)/games/actions";
 import type { GuessResult, Tile } from "@/modules/games/engines";
 import { shareResults } from "@/modules/games/engines/types";
+import { loadGuessCheck } from "@/lib/games/guess-rules";
 import { buildShareText, gameShareUrl, gameHashtag } from "@/lib/games/share";
 import { getAccentHex, getPalette } from "@/config/game-themes";
 import type { Poster } from "@/lib/games/poster";
@@ -47,6 +48,8 @@ export interface GameBoardProps {
 }
 
 type GradedRow = { chars: string[]; result: GuessResult };
+/** Seconds between one tile starting its flip and the next. */
+const FLIP_STAGGER = 0.05;
 const RANK: Record<Tile, number> = { correct: 3, present: 2, absent: 1 };
 
 export default function GameBoard({
@@ -75,6 +78,9 @@ export default function GameBoard({
   const [status, setStatus] = useState<"loading" | "playing" | "won" | "lost" | "done">("playing");
   const [result, setResult] = useState<{ score: number; guessesUsed: number } | null>(null);
   const [busy, setBusy] = useState(false);
+  // The active row flips from Enter on; its colours land when the server has graded it.
+  const [flipping, setFlipping] = useState(false);
+  const guessCheck = useRef<((guess: string) => boolean) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
   const [showConfetti, setShowConfetti] = useState(false);
@@ -91,6 +97,10 @@ export default function GameBoard({
       .then((played) => { if (played) setStatus((s) => (s === "playing" ? "done" : s)); })
       .catch(() => {});
   }, [gameKey, puzzleNo, archive]);
+
+  useEffect(() => {
+    loadGuessCheck(gameKey as GameKey).then((check) => { guessCheck.current = check; }).catch(() => {});
+  }, [gameKey]);
 
   const tileClass = (t: Tile | "empty" | "filled"): string => {
     switch (t) {
@@ -112,14 +122,15 @@ export default function GameBoard({
   const finish = useCallback(
     async (allGuesses: string[], won: boolean) => {
       setBusy(true);
+      if (won) {
+        // Celebrate as the winning colours land, not after the score has saved.
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 4000);
+      }
       try {
         const r = await submitResultAction(gameKey, allGuesses, puzzleNo);
         setResult({ score: r.score, guessesUsed: r.guessesUsed });
         setStatus(won ? "won" : "lost");
-        if (won) {
-          setShowConfetti(true);
-          setTimeout(() => setShowConfetti(false), 4000);
-        }
       } catch {
         setError("Could not save your game. Try again.");
       } finally {
@@ -131,7 +142,14 @@ export default function GameBoard({
 
   const submitGuess = useCallback(async () => {
     if (busy || status !== "playing" || current.length !== length) return;
+    if (guessCheck.current && !guessCheck.current(current)) {
+      setError("Not a valid guess");
+      setShakeKey((k) => k + 1);
+      return;
+    }
     setBusy(true);
+    setFlipping(true);
+    setShakeKey(0);
     setError(null);
     try {
       const { valid, result: graded } = await checkGuessAction(gameKey, current, rows.length, puzzleNo);
@@ -144,6 +162,7 @@ export default function GameBoard({
       const chars = current.split("");
       const nextRows = [...rows, { chars, result: graded }];
       setRows(nextRows);
+      setFlipping(false);
       if (graded.kind === "tiles") {
         const tiles = graded.tiles;
         setKeyState((prev) => {
@@ -162,6 +181,7 @@ export default function GameBoard({
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
+      setFlipping(false);
       setBusy(false);
     }
   }, [busy, status, current, rows, finish, gameKey, length, maxGuesses, puzzleNo]);
@@ -230,6 +250,7 @@ export default function GameBoard({
               const graded = rows[r];
               const isActive = r === rows.length && !gameOver;
               const shake = isActive && shakeKey > 0;
+              const flips = graded ? graded.result.kind === "tiles" : isActive && flipping;
               const isCount = graded && graded.result.kind === "count";
               return (
                 <div key={shake ? `${r}-shake-${shakeKey}` : r} role="row" className={`flex items-center gap-1.5 ${shake ? "alfazy-shake" : ""}`}>
@@ -237,17 +258,20 @@ export default function GameBoard({
                     const ch = graded ? graded.chars[c] : r === rows.length ? current[c] ?? "" : "";
                     const tileState: Tile | "empty" | "filled" =
                       graded && graded.result.kind === "tiles" ? graded.result.tiles[c] : ch ? "filled" : "empty";
-                    const anim = graded && graded.result.kind === "tiles" ? "alfazy-flip" : "";
+                    const anim = flips ? "alfazy-flip" : "";
                     const bounce = r === solvedRow ? "alfazy-bounce" : "";
                     const label =
                       graded && graded.result.kind === "tiles" ? `${ch}, ${tileLabels[graded.result.tiles[c]]}` : ch ? ch : "empty";
                     return (
                       <div
-                        key={graded ? c : `${c}-${ch}`}
+                        key={graded || flips ? c : `${c}-${ch}`}
                         role="gridcell"
                         aria-label={label}
-                        className={`flex h-14 w-14 items-center justify-center rounded-[3px] border-2 text-2xl font-bold uppercase transition-colors ${tileClass(tileState)} ${anim} ${bounce} ${!graded && ch ? "alfazy-pop" : ""}`}
-                        style={{ animationDelay: graded && graded.result.kind === "tiles" ? `${c * 0.22}s` : bounce ? `${c * 0.08}s` : undefined }}
+                        className={`flex h-14 w-14 items-center justify-center rounded-[3px] border-2 text-2xl font-bold uppercase transition-colors ${tileClass(tileState)} ${anim} ${bounce} ${!graded && !flips && ch ? "alfazy-pop" : ""}`}
+                        style={{
+                          animationDelay: bounce ? `${c * 0.08}s` : flips ? `${c * FLIP_STAGGER}s` : undefined,
+                          transitionDelay: flips ? `${c * FLIP_STAGGER}s` : undefined,
+                        }}
                       >
                         {ch}
                       </div>
