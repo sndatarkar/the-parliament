@@ -8,7 +8,7 @@ const inputCls =
 
 export function AdminResetForm() {
   const router = useRouter()
-  const [email, setEmail] = useState("admin@nnawca.com")
+  const [email, setEmail] = useState("admin@nnawca.org")
   const [code, setCode] = useState("")
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")

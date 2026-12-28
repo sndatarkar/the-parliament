@@ -8,10 +8,10 @@ import { PrismaPg } from "@prisma/adapter-pg"
 // The admin console gate (computeIsAdmin) grants access via isSuperAdmin=true
 // and/or the ADMIN_EMAILS allowlist.
 //
-// Run:  ADMIN_EMAIL=admin@nnawca.com ADMIN_PASSWORD='your-password' npx tsx scripts/create-admin.ts
+// Run:  ADMIN_EMAIL=admin@nnawca.org ADMIN_PASSWORD='your-password' npx tsx scripts/create-admin.ts
 // (Password is read from the environment at runtime; never commit it.)
 
-const email = (process.env.ADMIN_EMAIL || "admin@nnawca.com").toLowerCase()
+const email = (process.env.ADMIN_EMAIL || "admin@nnawca.org").toLowerCase()
 const password = process.env.ADMIN_PASSWORD
 const legalName = process.env.ADMIN_NAME || "Administrator"
 

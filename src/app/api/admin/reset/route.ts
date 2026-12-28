@@ -7,8 +7,8 @@ import { checkRateLimit } from "@/lib/rate-limit"
 
 // Self-service admin password reset via a 6-char code emailed to the owner's
 // recovery address. Scoped to the merged official/admin account (memberType
-// "system"), whose login inbox (admin@nnawca.com) isn't receivable. Members use
-// the link flow at /auth/forgot instead.
+// "system"), which signs in as admin@nnawca.org. Codes go to the owner instead, so
+// losing that mailbox never locks the owner out. Members use /auth/forgot.
 const RECOVERY_EMAIL = process.env.ADMIN_RECOVERY_EMAIL || "sndatarkar@gmail.com"
 
 function clientIp(req: NextRequest): string {
