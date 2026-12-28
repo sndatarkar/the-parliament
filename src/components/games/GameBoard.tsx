@@ -47,9 +47,12 @@ export interface GameBoardProps {
   poster: Poster;
 }
 
-type GradedRow = { chars: string[]; result: GuessResult };
+/** `wait`: seconds from the grade arriving until the first tile is edge-on and can change colour. */
+type GradedRow = { chars: string[]; result: GuessResult; wait: number };
+/** Seconds for a tile to turn edge-on, and the same again to turn back. */
+const HALF_FLIP = 0.17;
 /** Seconds between one tile starting its flip and the next. */
-const FLIP_STAGGER = 0.05;
+const FLIP_STAGGER = 0.08;
 const RANK: Record<Tile, number> = { correct: 3, present: 2, absent: 1 };
 
 export default function GameBoard({
@@ -120,15 +123,18 @@ export default function GameBoard({
     state === "correct" ? theme.keyCorrect : state === "present" ? theme.keyPresent : state === "absent" ? theme.keyAbsent : theme.keyIdle;
 
   const finish = useCallback(
-    async (allGuesses: string[], won: boolean) => {
+    async (allGuesses: string[], won: boolean, revealed: Promise<void>) => {
       setBusy(true);
       if (won) {
-        // Celebrate as the winning colours land, not after the score has saved.
-        setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 4000);
+        // Celebrate once the last tile has turned, not after the score has saved.
+        void revealed.then(() => {
+          setShowConfetti(true);
+          setTimeout(() => setShowConfetti(false), 4000);
+        });
       }
       try {
         const r = await submitResultAction(gameKey, allGuesses, puzzleNo);
+        await revealed;
         setResult({ score: r.score, guessesUsed: r.guessesUsed });
         setStatus(won ? "won" : "lost");
       } catch {
@@ -147,6 +153,7 @@ export default function GameBoard({
       setShakeKey((k) => k + 1);
       return;
     }
+    const flipStart = performance.now();
     setBusy(true);
     setFlipping(true);
     setShakeKey(0);
@@ -160,24 +167,29 @@ export default function GameBoard({
         return;
       }
       const chars = current.split("");
-      const nextRows = [...rows, { chars, result: graded }];
+      const wait = Math.max(0, HALF_FLIP - (performance.now() - flipStart) / 1000);
+      const revealed = new Promise<void>((done) => setTimeout(done, (wait + (length - 1) * FLIP_STAGGER + HALF_FLIP) * 1000));
+      const nextRows = [...rows, { chars, result: graded, wait }];
       setRows(nextRows);
       setFlipping(false);
       if (graded.kind === "tiles") {
         const tiles = graded.tiles;
-        setKeyState((prev) => {
-          const next = { ...prev };
-          chars.forEach((c, i) => {
-            const t = tiles[i];
-            if (!next[c] || RANK[t] > RANK[next[c]]) next[c] = t;
-          });
-          return next;
-        });
+        // The keyboard would give the tiles away, so it changes after they have turned.
+        void revealed.then(() =>
+          setKeyState((prev) => {
+            const next = { ...prev };
+            chars.forEach((c, i) => {
+              const t = tiles[i];
+              if (!next[c] || RANK[t] > RANK[next[c]]) next[c] = t;
+            });
+            return next;
+          }),
+        );
       }
       setCurrent("");
       const allGuesses = nextRows.map((r) => r.chars.join(""));
-      if (graded.solved) await finish(allGuesses, true);
-      else if (nextRows.length >= maxGuesses) await finish(allGuesses, false);
+      if (graded.solved) await finish(allGuesses, true, revealed);
+      else if (nextRows.length >= maxGuesses) await finish(allGuesses, false, revealed);
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
@@ -258,8 +270,16 @@ export default function GameBoard({
                     const ch = graded ? graded.chars[c] : r === rows.length ? current[c] ?? "" : "";
                     const tileState: Tile | "empty" | "filled" =
                       graded && graded.result.kind === "tiles" ? graded.result.tiles[c] : ch ? "filled" : "empty";
-                    const anim = flips ? "alfazy-flip" : "";
-                    const bounce = r === solvedRow ? "alfazy-bounce" : "";
+                    const start = c * FLIP_STAGGER;
+                    const flipOut = `alfazy-flip-out ${HALF_FLIP}s linear ${start}s both`;
+                    const animation =
+                      r === solvedRow
+                        ? `alfazy-bounce 0.55s ease ${c * 0.08}s`
+                        : flips
+                          ? graded
+                            ? `${flipOut}, alfazy-flip-in ${HALF_FLIP}s ease-out ${graded.wait + start}s forwards`
+                            : flipOut
+                          : undefined;
                     const label =
                       graded && graded.result.kind === "tiles" ? `${ch}, ${tileLabels[graded.result.tiles[c]]}` : ch ? ch : "empty";
                     return (
@@ -267,11 +287,9 @@ export default function GameBoard({
                         key={graded || flips ? c : `${c}-${ch}`}
                         role="gridcell"
                         aria-label={label}
-                        className={`flex h-14 w-14 items-center justify-center rounded-[3px] border-2 text-2xl font-bold uppercase transition-colors ${tileClass(tileState)} ${anim} ${bounce} ${!graded && !flips && ch ? "alfazy-pop" : ""}`}
-                        style={{
-                          animationDelay: bounce ? `${c * 0.08}s` : flips ? `${c * FLIP_STAGGER}s` : undefined,
-                          transitionDelay: flips ? `${c * FLIP_STAGGER}s` : undefined,
-                        }}
+                        className={`flex h-14 w-14 items-center justify-center rounded-[3px] border-2 text-2xl font-bold uppercase transition-colors ${tileClass(tileState)} ${!graded && !flips && ch ? "alfazy-pop" : ""}`}
+                        // The colour switches in one step, exactly when the tile is edge-on.
+                        style={graded ? { animation, transitionDuration: "0s", transitionDelay: `${graded.wait + start}s` } : { animation }}
                       >
                         {ch}
                       </div>

@@ -224,6 +224,10 @@ h1, h2 {
   100% { transform: rotateX(0deg); }
 }
 .alfazy-flip { animation: alfazy-flip 0.35s ease forwards; backface-visibility: hidden; }
+/* The same flip in two halves, so a tile can change colour while it is edge-on.
+   It stops just short of 90deg: a tile waiting for its grade stays visible as a thin bar. */
+@keyframes alfazy-flip-out { to { transform: rotateX(84deg); } }
+@keyframes alfazy-flip-in { from { transform: rotateX(84deg); } to { transform: rotateX(0deg); } }
 
 /* Letter entry pop when a tile is filled. */
 @keyframes alfazy-pop {
@@ -249,7 +253,6 @@ h1, h2 {
   40% { transform: translateY(-16px); }
   70% { transform: translateY(-6px); }
 }
-.alfazy-bounce { animation: alfazy-bounce 0.55s ease; }
 
 /* Confetti flutter: zig-zag sway + tumble as it falls (per-piece --sway/--spin). */
 @keyframes alfazy-confetti-fall {
