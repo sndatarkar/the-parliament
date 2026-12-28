@@ -70,7 +70,7 @@ function AdminLoginInner() {
         <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-gray-600">
           Email
         </label>
-        <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@nnawca.com" className={inputCls} />
+        <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@nnawca.org" className={inputCls} />
       </div>
 
       <div>
