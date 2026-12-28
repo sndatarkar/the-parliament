@@ -99,7 +99,7 @@ BEGIN
   INSERT INTO posts (id, school_id, author_id, category_id, format, body, visibility_scope, upvote_count, comment_count, created_at)
   VALUES (
     gen_random_uuid(), v_school_id, v_user_id, v_cat_startup, 'text',
-    E'🌑 The admin console got a complete dark-mode redesign!\n\nSeparate login for admins (admin@nnawca.com), sleek dark theme (#0a0a0a bg), Poppins typography, Phosphor duotone icons, blue-600 accent. Dashboard, user management, verification, moderation, events, groups, membership, karma — all rebuilt.\n\nDistinct from the member app by design. Admin experience should feel like mission control.\n\n#AdminConsole #DarkMode #NNAWCA',
+    E'🌑 The admin console got a complete dark-mode redesign!\n\nSeparate login for admins (admin@nnawca.org), sleek dark theme (#0a0a0a bg), Poppins typography, Phosphor duotone icons, blue-600 accent. Dashboard, user management, verification, moderation, events, groups, membership, karma — all rebuilt.\n\nDistinct from the member app by design. Admin experience should feel like mission control.\n\n#AdminConsole #DarkMode #NNAWCA',
     'network', 33, 9,
     NOW() - INTERVAL '4 days'
   );

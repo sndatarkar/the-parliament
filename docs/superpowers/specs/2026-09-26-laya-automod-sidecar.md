@@ -64,7 +64,7 @@ post/comment/message created ──▶ Next.js server action
     **No new moderator UI needed for MVP** — auto-reports land in the same queue,
     distinguishable by `reporterId === AUTOMOD_BOT_ID` and `reason` prefix `auto:`.
 - Reporter identity: reuse the existing NNAWCA system/bot account
-  (`member_type="system"`, `admin@nnawca.com`) as AUTOMOD_BOT_ID, or a dedicated
+  (`member_type="system"`, `admin@nnawca.org`) as AUTOMOD_BOT_ID, or a dedicated
   `automod` system user. Reuse — the bot account already exists.
 
 ### Where to call it (hook points)

@@ -43,8 +43,8 @@ export async function POST(req: NextRequest) {
       if (user) {
         const raw = await createResetToken(user.id, 60)
         // The merged official/admin account (memberType "system") logs in as
-        // admin@nnawca.com, which isn't a receivable inbox — deliver its reset
-        // link to the owner's recovery address instead so admin recovery works.
+        // admin@nnawca.org. Its reset link goes to the owner's recovery address
+        // instead, so losing that mailbox never locks the owner out.
         const to =
           user.memberType === "system"
             ? (process.env.ADMIN_RECOVERY_EMAIL || "sndatarkar@gmail.com")
