@@ -68,14 +68,15 @@ export default function HitAndBlowBoard({
   const finish = useCallback(
     async (allGuesses: string[], won: boolean) => {
       setBusy(true);
+      if (won) {
+        // Celebrate as the winning colours land, not after the score has saved.
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 4000);
+      }
       try {
         const r = await submitResultAction(gameKey, allGuesses, puzzleNo);
         setResult({ score: r.score, guessesUsed: r.guessesUsed });
         setStatus(won ? "won" : "lost");
-        if (won) {
-          setShowConfetti(true);
-          setTimeout(() => setShowConfetti(false), 4000);
-        }
       } catch {
         setError("Could not save your game. Try again.");
       } finally {

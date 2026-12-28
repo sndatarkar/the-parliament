@@ -32,14 +32,19 @@ export default function WinBurst({ duration = 3500 }: { duration?: number }) {
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let w = (canvas.width = window.innerWidth);
-    let h = (canvas.height = window.innerHeight);
+    let w = 0;
+    let h = 0;
     const onResize = () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+    onResize();
     window.addEventListener("resize", onResize);
 
     const parts: Particle[] = [];
@@ -94,8 +99,12 @@ export default function WinBurst({ duration = 3500 }: { duration?: number }) {
     const start = performance.now();
     let lastFw = 0;
     let raf = 0;
+    let last = start;
 
     const frame = (t: number) => {
+      // Motion is tuned per 60 Hz frame; `step` keeps the same speed at any refresh rate.
+      const step = Math.min(Math.max(t - last, 0) / (1000 / 60), 3);
+      last = t;
       const elapsed = t - start;
       ctx.clearRect(0, 0, w, h);
 
@@ -106,13 +115,13 @@ export default function WinBurst({ duration = 3500 }: { duration?: number }) {
 
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
-        p.vy += p.kind === "spark" ? 0.06 : 0.2; // sparks lighter
-        p.vx *= 0.99;
-        p.vy *= 0.99;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.spin;
-        p.life++;
+        p.vy += (p.kind === "spark" ? 0.06 : 0.2) * step; // sparks lighter
+        p.vx *= 0.99 ** step;
+        p.vy *= 0.99 ** step;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        p.rot += p.spin * step;
+        p.life += step;
 
         const alpha = Math.max(0, 1 - p.life / p.maxLife);
         ctx.globalAlpha = alpha;
@@ -145,5 +154,5 @@ export default function WinBurst({ duration = 3500 }: { duration?: number }) {
     };
   }, [duration]);
 
-  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-50" aria-hidden />;
+  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-50 h-full w-full" aria-hidden />;
 }
