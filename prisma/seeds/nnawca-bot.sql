@@ -20,7 +20,7 @@ INSERT INTO users (
 SELECT
   gen_random_uuid(),
   (SELECT id FROM schools ORDER BY created_at ASC LIMIT 1),
-  'bot@nnawca.com', 'nnawca', 'NNAWCA', 'NNAWCA',
+  'bot@nnawca.org', 'nnawca', 'NNAWCA', 'NNAWCA',
   'system', true, now(), 'active',
   'complete', true, 100,
   'committee', now(), now()

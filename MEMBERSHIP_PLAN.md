@@ -14,9 +14,9 @@
   - Every email From-name, in-body greeting, footer, and signature reads "NNAWCA" or "The Parliament — by NNAWCA". Never "JNV Nagpur".
 - **Domains**
   - Website / app: `nnawca.org`
-  - SMTP sending: `username@nnawca.com` (note: `.com`, deliberately different from the `.org` site)
+  - SMTP sending: `username@nnawca.org`, the same domain as the site
   - All in-email links point back to `nnawca.org`.
-- **DMARC alignment caveat** — because sending domain (`nnawca.com`) differs from the site (`nnawca.org`), DMARC alignment will be **relaxed**, not strict. SPF + DKIM must be perfectly clean on `nnawca.com`; flag this when configuring DNS.
+- **One domain** — mail is sent from `nnawca.org`, so SPF, DKIM and DMARC all live on `nnawca.org` and must match the mail server in `SMTP_HOST`.
 
 ---
 
@@ -614,24 +614,23 @@ worker 'email:bounce-poll'   (cron, IMAP)
 
 ---
 
-## 15. Deliverability (Hostinger SMTP, sending domain `nnawca.com`)
+## 15. Deliverability (sending domain `nnawca.org`)
 
-All DNS records configured on `nnawca.com` (sending domain), **not** `nnawca.org` (site).
+All DNS records are on `nnawca.org`, for the site and for mail. On 28 Dec 2026 they approve Google only, so mail sent through any other server fails SPF and DKIM.
 
-- **SPF** on `nnawca.com`: `v=spf1 include:_spf.hostinger.com include:_spf.mail.hostinger.com ~all`
-- **DKIM** on `nnawca.com`: enable Hostinger DKIM for every sending mailbox below
-- **DMARC** on `nnawca.com`: start `p=none; rua=mailto:dmarc@nnawca.com`; tighten to `quarantine` after 4 weeks of clean reports
-- **Alignment will be relaxed** (sending domain ≠ site domain) — that's acceptable but worth noting in the deliverability dashboard
+- **SPF** on `nnawca.org`: `v=spf1 include:_spf.google.com ~all`
+- **DKIM** on `nnawca.org`: Google key at `google._domainkey`
+- **DMARC** on `nnawca.org`: `p=none; rua=mailto:admin@nnawca.org`; tighten to `quarantine` after 4 weeks of clean reports
 
 ### From addresses (split by purpose to protect reputation)
 
 | Mailbox | Purpose |
 |---|---|
-| `noreply@nnawca.com` | transactional only |
-| `community@nnawca.com` | lifecycle + wishes + digests |
-| `events@nnawca.com` | event reminders |
-| `admin@nnawca.com` | warnings, verification |
-| `support@nnawca.com` | Reply-To inbox; must be monitored by a human |
+| `noreply@nnawca.org` | transactional only |
+| `community@nnawca.org` | lifecycle + wishes + digests |
+| `events@nnawca.org` | event reminders |
+| `admin@nnawca.org` | warnings, verification |
+| `support@nnawca.org` | Reply-To inbox; must be monitored by a human |
 
 ### Other deliverability rules
 
@@ -718,7 +717,7 @@ All decisions resolved — ready to start.
 **Pre-launch checklist** (must be done before any real payment is taken):
 - Re-enable auth (uncomment `middleware.ts` and `/api/onboarding/*` mocks).
 - Confirm Hostinger SMTP rate limits and tune pg-boss worker throttling to match.
-- DNS records on `nnawca.com`: SPF, DKIM (per mailbox), DMARC `p=none` initially.
+- DNS records on `nnawca.org`: SPF, DKIM, DMARC `p=none` initially.
 - NNAWCA CA confirms GST stance; if applicable, populate `gstAmountPaise` calculation in checkout.
 - Razorpay account in live mode, mandate-flow tested with real ₹1 transaction.
 - Test seeds to Gmail, Outlook, Yahoo, Zoho for all 5 priority templates before opening signups.

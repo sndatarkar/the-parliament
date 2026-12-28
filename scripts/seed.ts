@@ -132,11 +132,11 @@ async function main() {
   // Official NNAWCA bot / system account (member_type "system"), resolved at
   // runtime by src/modules/bot/service.ts.
   const bot = await prisma.user.upsert({
-    where: { email: "bot@nnawca.com" },
+    where: { email: "bot@nnawca.org" },
     update: { memberType: "system" },
     create: {
       schoolId: school.id,
-      email: "bot@nnawca.com",
+      email: "bot@nnawca.org",
       username: "nnawca",
       legalName: "NNAWCA",
       displayName: "NNAWCA",
