@@ -5,6 +5,7 @@ import { z } from "zod";
 import { colorAvatar } from "@/lib/avatar";
 import { followAnchorBothWays } from "@/modules/connections/anchor";
 import { checkRateLimit, meetDayLimit } from "@/lib/rate-limit";
+import { isLikelyBot } from "@/lib/bot-check";
 import { createEmailCode } from "@/lib/email-code";
 import { sendEmail } from "@/lib/email";
 import { getDefaultSchoolId } from "@/lib/school";
@@ -77,6 +78,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Before any write or email: junk signups fill the member list and send codes
+    // to addresses that never asked for one.
+    if (await isLikelyBot()) {
+      return NextResponse.json(
+        { error: "We couldn't confirm you're a person. Refresh the page and try again, or write to admin@nnawca.org." },
+        { status: 403 },
+      );
+    }
+
     const parsed = signupSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json(
@@ -102,6 +112,10 @@ export async function POST(req: NextRequest) {
     // Referral attribution (audit P1-19): only a real, distinct inviter counts.
     const invitedById = await resolveInviter(ref, normalizedEmail);
 
+    // The directory and /network only list members of the school, so an account
+    // saved without one is invisible to everybody.
+    const schoolId = await getDefaultSchoolId();
+
     // Self-signup does NOT prove email ownership. Create the account with a null
     // emailVerifiedAt; the credentials login gate rejects it until the emailed
     // verification link is clicked (imported members verify via the reset flow).
@@ -115,6 +129,7 @@ export async function POST(req: NextRequest) {
         status: "active",
         onboardingStep: "profile",
         invitedById,
+        schoolId,
       },
     });
 
@@ -123,7 +138,6 @@ export async function POST(req: NextRequest) {
     // store the pick as-is; profile edit enforces era rules if it's changed.
     let houseId: string | null = null;
     let batchId: string | null = null;
-    const schoolId = await getDefaultSchoolId();
     if (schoolId) {
       const years = batchValue ? parseBatchValue(batchValue) : null;
       if (years) {

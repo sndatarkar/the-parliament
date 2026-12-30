@@ -11,6 +11,7 @@ import { audit } from "@/lib/audit";
 import { shouldRefreshToken } from "@/lib/session-refresh";
 import { resolveActivePlan, type MembershipRow } from "@/lib/membership-cycle";
 import { canSignIn } from "@/lib/account-status";
+import { ensureSchool } from "@/lib/school";
 import type { BenefitTier, PlanCode } from "@/config/membership";
 
 // Precomputed once at module load. Compared against for unknown emails so an
@@ -187,6 +188,7 @@ export const { handlers, auth: baseAuth, signIn, signOut } = NextAuth({
     // own errors so a bot hiccup can never block a login.
     async signIn({ user }) {
       if (!user?.id) return;
+      await ensureSchool(user.id);
       const { maybeWelcomeOnSignIn } = await import("@/modules/bot/service");
       await maybeWelcomeOnSignIn(user.id);
     },
