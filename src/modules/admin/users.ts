@@ -5,6 +5,7 @@ import { slugify } from "@/lib/slug"
 import { invalidateSession } from "@/lib/redis"
 import { audit } from "@/lib/audit"
 import { createResetToken, resetUrl } from "@/lib/password-reset"
+import { createVerifyToken, verifyUrl } from "@/lib/email-verify"
 import { sendEmail } from "@/lib/email"
 import { colorAvatar } from "@/lib/avatar"
 import { getDefaultSchoolId } from "@/lib/school"
@@ -22,6 +23,7 @@ export const USER_ACTIONS = [
   "activate",
   "ban",
   "reset-password",
+  "send-confirmation",
   "delete",
   "hard-delete",
   "set-role",
@@ -41,6 +43,7 @@ export const USER_ACTION_PERMISSION: Record<UserAction, Permission> = {
   delete: "members:moderate",
   "hard-delete": "members:hard_delete",
   "reset-password": "members:reset",
+  "send-confirmation": "members:reset",
   "set-role": "admins:manage",
   "remove-role": "admins:manage",
 }
@@ -76,7 +79,7 @@ export async function actOnUser(
 ): Promise<{ ok: true; action: UserAction }> {
   const target = await prisma.user.findUnique({
     where: { id: targetId },
-    select: { id: true, email: true, legalName: true, deletedAt: true },
+    select: { id: true, email: true, legalName: true, deletedAt: true, status: true, emailVerifiedAt: true, passwordHash: true },
   })
   if (!target || target.deletedAt) throw new NotFoundError("User not found")
 
@@ -126,6 +129,15 @@ export async function actOnUser(
         { legalName: target.legalName, resetUrl: resetUrl(raw), isNew: false },
         targetId,
       )
+      break
+    }
+    case "send-confirmation": {
+      if (target.emailVerifiedAt) throw new BadActionError("Email is already confirmed")
+      // Opening the link sets the account active, so it would undo a suspension or ban.
+      if (target.status !== "active") throw new BadActionError("Account is not active")
+      if (!target.passwordHash) throw new BadActionError("No password set. Use Reset password instead")
+      const raw = await createVerifyToken(targetId)
+      await sendEmail("email_verify_link", target.email, { legalName: target.legalName, verifyUrl: verifyUrl(raw) }, targetId)
       break
     }
     case "set-role": {

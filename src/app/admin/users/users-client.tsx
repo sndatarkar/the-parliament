@@ -24,6 +24,7 @@ export interface AdminUser {
   batchId?: string
   membership: string
   status: string
+  unconfirmed?: boolean
   karma: number
   badgeIds?: string[]
   joined: string
@@ -34,7 +35,7 @@ export interface IdName { id: string; name?: string; label?: string }
 interface KarmaHistoryRow { id: string; actionType: string; applied: number; reason: string | null; at: string }
 
 const HOUSES = ["All Houses", "Aravali", "Nilgiri", "Shiwalik", "Udaigiri", "Jawahar", "Tilak", "Subhash", "Rajiv", "Indira", "Laxmi"]
-const STATUSES = ["All Statuses", "active", "pending", "suspended"]
+const STATUSES = ["All Statuses", "active", "pending", "suspended", "unconfirmed"]
 const MEMBERSHIPS = ["All Plans", "student", "associate", "premium", "life"]
 
 export interface UsersQuery { page: number; q: string; house: string; status: string; plan: string }
@@ -434,6 +435,7 @@ export default function AdminUsersClient({
                           {u.membership === "life" && <Crown className="h-3 w-3 text-amber-600 flex-shrink-0" weight="duotone" />}
                         </p>
                         <p className="text-[11px] text-gray-500 truncate">{u.email}</p>
+                        {u.unconfirmed && <p className="text-[11px] text-amber-600">Email not confirmed</p>}
                       </div>
                     </div>
                   </Td>
@@ -468,6 +470,11 @@ export default function AdminUsersClient({
                         <button onClick={() => runAction(u.id, "verify")} className="flex items-center gap-2.5 w-full px-3 py-2 text-xs text-gray-700 hover:bg-gray-100">
                           <ShieldCheck className="h-4 w-4" weight="duotone" /> Verify account
                         </button>
+                        {u.unconfirmed && (
+                          <button onClick={() => runAction(u.id, "send-confirmation", `Email a confirmation link to ${u.name} (${u.email})?`)} className="flex items-center gap-2.5 w-full px-3 py-2 text-xs text-gray-700 hover:bg-gray-100">
+                            <EnvelopeSimple className="h-4 w-4" weight="duotone" /> Send confirmation link
+                          </button>
+                        )}
                         <button onClick={() => runAction(u.id, "reset-password")} className="flex items-center gap-2.5 w-full px-3 py-2 text-xs text-gray-700 hover:bg-gray-100">
                           <Key className="h-4 w-4" weight="duotone" /> Reset password
                         </button>

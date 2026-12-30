@@ -12,7 +12,7 @@ describe("isSelfForbidden", () => {
   })
 
   it("allows harmless self-actions", () => {
-    for (const a of ["verify", "unverify", "activate", "reset-password", "set-role"] as const) {
+    for (const a of ["verify", "unverify", "activate", "reset-password", "send-confirmation", "set-role"] as const) {
       expect(isSelfForbidden(a, me, me)).toBe(false)
     }
   })

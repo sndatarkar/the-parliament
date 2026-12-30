@@ -5,6 +5,9 @@ import AdminUsersClient, { type AdminUser } from "./users-client"
 
 export const dynamic = "force-dynamic"
 
+// Signed up with a password but never confirmed the email, so they can't sign in.
+const UNCONFIRMED = { emailVerifiedAt: null, passwordHash: { not: null }, status: "active" } satisfies Prisma.UserWhereInput
+
 export default async function AdminUsersPage({
   searchParams,
 }: {
@@ -14,7 +17,7 @@ export default async function AdminUsersPage({
   const { page, skip, take } = parsePage(sp.page)
   const q = firstParam(sp.q)
   const house = firstParam(sp.house)
-  const status = firstParam(sp.status) // active | pending | suspended
+  const status = firstParam(sp.status) // active | pending | suspended | unconfirmed
   const plan = firstParam(sp.plan)
 
   const where: Prisma.UserWhereInput = { deletedAt: null }
@@ -31,6 +34,7 @@ export default async function AdminUsersPage({
   // Derived status: "pending" = awaiting verification, "suspended" = suspended
   // account, "active" = everything else.
   if (status === "suspended") where.status = "suspended"
+  else if (status === "unconfirmed") Object.assign(where, UNCONFIRMED)
   else if (status === "pending") where.verificationStatus = "pending"
   else if (status === "active") {
     where.status = { not: "suspended" }
@@ -79,6 +83,13 @@ export default async function AdminUsersPage({
     prisma.badge.findMany({ orderBy: { label: "asc" }, select: { id: true, label: true } }),
   ])
 
+  // Separate query so password hashes are never loaded here.
+  const unconfirmedRows = await prisma.user.findMany({
+    where: { id: { in: rows.map((u) => u.id) }, ...UNCONFIRMED },
+    select: { id: true },
+  })
+  const unconfirmed = new Set(unconfirmedRows.map((u) => u.id))
+
   const mappedReal: AdminUser[] = rows.map((u) => ({
     id: u.id,
     name: u.displayName || u.legalName,
@@ -98,6 +109,7 @@ export default async function AdminUsersPage({
         : u.verificationStatus === "pending"
           ? "pending"
           : "active",
+    unconfirmed: unconfirmed.has(u.id),
     karma: Number(u.userKarma?.karmaBalance ?? 0),
     badgeIds: u.userBadges.map((b) => b.badgeId),
     joined: u.createdAt.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
