@@ -51,6 +51,7 @@ export function SignupCard({ onDone }: { onDone?: (email: string) => void } = {}
     const name = `${firstName.trim()} ${lastName.trim()}`.trim();
     // Referral attribution (audit P1-19): forward ?ref= from an invite link.
     const ref = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ref") : null;
+    // fetch also rejects when the bot-check script can't load (offline, ad blocker).
     const res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -62,8 +63,12 @@ export function SignupCard({ onDone }: { onDone?: (email: string) => void } = {}
         ...(batch ? { batchValue: batch } : {}),
         ...(ref ? { ref } : {}),
       }),
-    });
+    }).catch(() => null);
     setLoading(false);
+    if (!res) {
+      setError("Couldn't reach NNAWCA. Check your connection, turn off any ad blocker for this site, and try again.");
+      return;
+    }
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       setError(data.error ?? "Something went wrong");

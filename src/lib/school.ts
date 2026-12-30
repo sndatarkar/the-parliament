@@ -16,3 +16,19 @@ export const getDefaultSchoolId = cache(async (): Promise<string | null> => {
   })
   return school?.id ?? null
 })
+
+/**
+ * Older signups were saved without a school, which hides them from the directory.
+ * The migration fixed the ones with a confirmed email; the rest were left alone
+ * because most are bots. Signing in needs a confirmed email, so a real person among
+ * them gets their school here. Never throws: this must not block a login.
+ */
+export async function ensureSchool(userId: string): Promise<void> {
+  try {
+    const schoolId = await getDefaultSchoolId()
+    if (!schoolId) return
+    await prisma.user.updateMany({ where: { id: userId, schoolId: null }, data: { schoolId } })
+  } catch (e) {
+    console.error("ensureSchool failed:", e)
+  }
+}

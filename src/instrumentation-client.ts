@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs"
+import { initBotId } from "botid/client/core"
 
 // Browser runtime. DSN comes from env — if NEXT_PUBLIC_SENTRY_DSN is unset the SDK
 // initialises to a no-op, so shipping this before the DSN is configured is safe.
@@ -9,5 +10,8 @@ Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
 })
+
+// Adds BotID's proof to these requests. Must match the routes that call isLikelyBot().
+initBotId({ protect: [{ path: "/api/auth/signup", method: "POST" }] })
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart

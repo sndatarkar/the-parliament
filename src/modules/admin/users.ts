@@ -7,6 +7,7 @@ import { audit } from "@/lib/audit"
 import { createResetToken, resetUrl } from "@/lib/password-reset"
 import { sendEmail } from "@/lib/email"
 import { colorAvatar } from "@/lib/avatar"
+import { getDefaultSchoolId } from "@/lib/school"
 import { followAnchorBothWays } from "@/modules/connections/anchor"
 import { adminSetTier } from "@/modules/membership/admin"
 import { enqueueReferrerBadge } from "@/modules/badges/enqueue"
@@ -428,7 +429,7 @@ export async function createInvitedUser(legalName: string, email: string): Promi
 
   const username = await uniqueUsername(slugify(legalName))
   const user = await prisma.user.create({
-    data: { legalName: legalName.trim(), email: normEmail, username, passwordHash: null, status: "active", onboardingStep: "profile" },
+    data: { legalName: legalName.trim(), email: normEmail, username, passwordHash: null, status: "active", onboardingStep: "profile", schoolId: await getDefaultSchoolId() },
   })
   await prisma.profile.upsert({
     where: { userId: user.id },
